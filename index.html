@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06040f">
+  <meta name="description" content="พอร์ตโฟลิโอของนักพัฒนาเว็บสาย 3D ผลงาน ทักษะ และช่องทางติดต่อ">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23ffc995'/%3E%3Cstop offset='.55' stop-color='%23ff7a8a'/%3E%3Cstop offset='1' stop-color='%234a1a63'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="images/card-front.png" fetchpriority="high">
+  <meta name="color-scheme" content="dark">
+  <title>PORTFOLIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400..700&family=Noto+Sans+Thai:wght@400..700&family=Unbounded:wght@500..800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400..700&family=Noto+Sans+Thai:wght@400..700&family=Unbounded:wght@500..800&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="space3d.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<style>
+#boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1a1038 0%,#06040f 72%);color:#f3eefc;font-family:'Noto Sans Thai','JetBrains Mono',system-ui,sans-serif;transition:opacity .7s ease,visibility .7s}
+#boot.out{opacity:0;visibility:hidden}
+#boot .bx{width:min(360px,82vw);text-align:center}
+#boot .orb{position:relative;width:92px;height:92px;margin:0 auto 34px}
+#boot .orb i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc995,#ff7a8a 55%,#4a1a63);box-shadow:0 0 40px rgba(255,122,138,.25)}
+#boot .orb u{position:absolute;inset:-16px;border:1.5px solid rgba(125,230,255,.4);border-radius:50%;transform:rotate(-20deg) scaleY(.36)}
+#boot .orb u b{position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 12px 2px #7de6ff;transform-origin:4px 66px;animation:bootorb 2.4s linear infinite}
+@keyframes bootorb{to{transform:rotate(360deg)}}
+#boot h2{margin:0 0 6px;font-size:18px;font-weight:600;letter-spacing:.02em}
+#boot .lab{min-height:20px;font-size:13px;color:#b9b2d6}
+#boot .bar{height:4px;margin:18px 0 8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#8b6bff,#7de6ff,#ffa45e)}
+#boot .pct{font:600 12px/1 'JetBrains Mono',monospace;color:#7de6ff;letter-spacing:.1em}
+#boot .tip{margin-top:22px;font-size:12px;color:#8a83a8;line-height:1.6}
+#boot .skip{display:none;margin-top:16px;padding:8px 18px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:transparent;color:#f3eefc;font:inherit;font-size:12px;cursor:pointer}
+#boot.slow .skip{display:inline-block}
+@media (prefers-reduced-motion:reduce){#boot .orb u b{animation:none}}
+</style>
+</head>
+<body>
+<div id="boot" role="status" aria-live="polite">
+  <div class="bx">
+    <div class="orb"><i></i><u><b></b></u></div>
+    <h2>กำลังเตรียมยานอวกาศ</h2>
+    <div class="lab">เริ่มต้นระบบ...</div>
+    <div class="bar"><i></i></div>
+    <div class="pct">0%</div>
+    <p class="tip">ครั้งแรกอาจใช้เวลาสักครู่ ครั้งต่อไปจะเร็วขึ้นเพราะเบราว์เซอร์จำไฟล์ไว้</p>
+    <button class="skip" type="button">ข้ามหน้าโหลด</button>
+  </div>
+</div>
+<script>
+window.Boot=(function(){var el=document.getElementById('boot');if(!el)return{set:function(){},done:function(){}};
+var bar=el.querySelector('.bar i'),pct=el.querySelector('.pct'),lab=el.querySelector('.lab'),skip=el.querySelector('.skip'),shown=0,target=0.02,fin=false;
+function tick(){shown+=(target-shown)*0.1;if(target-shown<0.001)shown=target;bar.style.width=(shown*100).toFixed(1)+'%';pct.textContent=Math.round(shown*100)+'%';if(!fin)requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+setTimeout(function(){el.classList.add('slow')},7000);
+function hide(){if(fin)return;fin=true;el.classList.add('out');setTimeout(function(){el.remove()},800);}
+skip.onclick=hide;setTimeout(hide,60000);
+return{set:function(p,t){target=Math.max(target,Math.min(1,p));if(t)lab.textContent=t;},done:function(){target=1;lab.textContent='พร้อมแล้ว';setTimeout(hide,450);}};})();
+</script>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="planet" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#launch" aria-label="YOUR NAME กลับไปหน้าแรก" data-go><span class="globe" aria-hidden="true"></span><span class="name">My Space</span></a>
+    <nav class="menu" aria-label="เมนูหลัก">
+      <a href="#launch" aria-current="page" title="Home">Launch</a>
+      <a href="#crew" aria-current="false" title="About">Crew</a>
+      <a href="#missions" aria-current="false" title="Portfolio">Missions</a>
+      <a href="#signal" aria-current="false" title="Contact">Signal</a>
+      <button class="icon-btn" id="sound" type="button" aria-pressed="false" aria-label="เปิดเสียงบรรยากาศ">
+        <svg id="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+        <svg id="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="rail" aria-label="ส่วนของหน้า">
+  <button type="button" aria-current="true" aria-label="Launch"><span>Launch</span></button>
+  <button type="button" aria-current="false" aria-label="Crew"><span>Crew</span></button>
+  <button type="button" aria-current="false" aria-label="Missions"><span>Missions</span></button>
+  <button type="button" aria-current="false" aria-label="Signal"><span>Signal</span></button>
+</div>
+
+<main id="main">
+
+  <!-- LAUNCH (Home) -->
+  <section id="launch">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <div class="hud"><span class="dot-live" aria-hidden="true"></span><span>Signal acquired</span><span class="clock" id="clock">T+00:00:00</span></div>
+        <h1><span>ยินดีต้อนรับ<span class="hl">เข้าสู่โลกในจินตนากร</span></span><span>อันเล็ก</span></h1>
+        <p class="role"><span id="role">3D Creative Animation</span><span class="caret" aria-hidden="true"></span></p>
+        <p class="lead">ไง,สวัสดี ผมชื่อ สถาพร ตลับไธส นักพัฒนาเว็บที่ชอบทำของ 3D และอนิเมชั่นตามจินตนการ ที่นี่คือสมุดบันทึกภารกิจของผม รวมสิ่งที่เคยทำและสิ่งที่กำลังเรียนรู้อยู่ เก็บไว้ในนี้หมดแล้ว</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#missions" data-go>ดูผลงาน <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="btn btn-ghost" href="#signal" data-go>ติดต่อฉัน <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></a>
+        </div>
+        <div class="find">
+          <span class="label">FIND ME</span>
+          <a class="social" href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+          <a class="social" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+          <a class="social" href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>
+        </div>
+      </div>
+
+            <div class="badge-col">
+        <div class="orbits" aria-hidden="true"><div class="orbit"><i></i></div><div class="orbit o2"><i></i></div></div>
+        <div class="badge" id="badge">
+          <div class="sway">
+          <div class="pend" id="pend" aria-label="บัตรประจำตัว ลากเพื่อแกว่งได้">
+            <div class="spin" id="spin">
+            <canvas class="strap" id="strap" data-front="YOUR NAME" data-back="PORTFOLIO" aria-hidden="true"></canvas>
+            <div class="lower" id="lower">
+            <div class="clip"><i class="f ft"></i><i class="f bk"></i><i class="f l"></i><i class="f r"></i><i class="f t"></i><i class="f b"></i></div>
+            <div class="ring"><i></i><i></i><i></i></div>
+            <div class="card3d" id="card3d">
+            <i class="edge el"></i><i class="edge er"></i><i class="edge et"></i><i class="edge eb"></i>
+            <i class="hole hf"></i><i class="hole hb"></i>
+            <div class="id front">
+              <img class="card-img" decoding="async" fetchpriority="high" width="800" height="1200" src="images/card-front.png" alt="บัตรประจำตัว ด้านหน้า" onload="this.parentNode.classList.add('has-img')" onerror="this.style.display='none'">
+              <span class="tag">JUNIOR</span>
+              <h3>DEVELOPER</h3>
+              <div class="photo">
+                <svg viewBox="0 0 100 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                  <ellipse cx="50" cy="96" rx="80" ry="14" fill="#0d2c52" opacity="0.7"/>
+                  <path d="M10 92C12 66 28 57 50 57s38 9 40 35z" fill="#1b2338"/>
+                  <path d="M42 57l8 14 8-14z" fill="#f2f2f2"/>
+                  <rect x="44" y="46" width="12" height="13" rx="4" fill="#cf9a6e"/>
+                  <circle cx="50" cy="34" r="15" fill="#dba97c"/>
+                  <path d="M35 32c0-12 8-18 16-18s14 6 14 16c-4-6-9-8-15-8s-12 3-15 10z" fill="#171717"/>
+                </svg>
+              </div>
+              <span class="nameplate">ชื่อ นามสกุล</span>
+              <span class="side">CREATIVE DEV</span>
+              <div class="foot"><b>PORTFOLIO</b><small>BUILD · LEARN · REPEAT</small></div>
+            </div>
+            <div class="id back">
+              <img class="card-img" decoding="async" width="800" height="1200" data-src="images/card-back.png" alt="บัตรประจำตัว ด้านหลัง" onload="this.parentNode.classList.add('has-img')" onerror="this.style.display='none'">
+              <span class="tag">SCAN ME</span>
+              <h3>CONNECT</h3>
+              <div class="qr"></div>
+              <p class="back-note">สแกนเพื่อเปิดพอร์ตโฟลิโอหรือโปรไฟล์ของฉัน</p>
+              <div class="foot"><b>PORTFOLIO</b><small>BUILD · LEARN · REPEAT</small></div>
+            </div>
+            </div>
+            </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREW (About) -->
+  <section id="crew">
+    <div class="wrap me" id="me">
+      <p class="eyebrow">About</p>
+      <h2 class="title">เกี่ยวกับฉัน</h2>
+      <div class="me-grid">
+        <div class="me-left">
+          <p class="hi">Hello My name</p>
+          <h3 class="me-name">Bank</h3>
+          <a class="btn btn-primary" href="#signal" data-go>ติดต่อฉัน</a>
+        </div>
+        <div class="portrait" id="portrait" tabindex="0" role="img" aria-label="รูปของฉัน เอาเมาส์ชี้ หรือแตะค้างที่รูปเพื่อดูร่างอนิเมะ">
+          <div class="ph" aria-hidden="true">
+            <svg viewBox="0 0 200 250"><circle cx="100" cy="82" r="42"/><path d="M20 250c0-62 36-98 80-98s80 36 80 98z"/></svg>
+            <span>ใส่รูปที่ images/about.png</span>
+          </div>
+          <img class="real" src="images/about.png" alt="" width="800" height="1000" loading="lazy" decoding="async" onload="this.parentNode.classList.add('has-real')" onerror="this.style.display='none'">
+          <img class="anime" src="images/about-anime.png" alt="" width="800" height="1000" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <span class="hint" aria-hidden="true">แตะค้างเพื่อดูร่างอนิเมะ</span>
+        </div>
+        <div class="me-right">
+          <p>ผมอยากมุ่งเป็น <b>นักพัฒนาระดับจูเนียร์</b> ที่ชอบการสร้างออกแบบสิ่งต่างๆในจินตนการ ชอบผสมโค้ด งานออกแบบ และประสบการณ์ 3D เข้าด้วยกัน</p>
+          <p>ชอบการสร้างเกม สร้างเกมเอาจิตนการ เข้าไปทำให้มันมีชีวิตขึ้นมาจริงๆ และ หลังจากได้เรียนรู้การสร้างเว็ปไซต์ ก็สารมารถเอาจินตนาการมาใส่ให้มีชีวิตได้เหมือนกัน</p>
+          <a class="btn btn-ghost" href="#missions" data-go>ดูผลงาน →</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">Crew</p>
+        <h2 class="title">ชอบทำเว็บที่ขยับได้ และสามารถ เอาจินตนาการและการใช้งานจริงเข้าไปผสม</h2>
+        <p class="lead">ผมเป็นนักพัฒนาที่หลงไหลในการสร้างโลกอีกโลกบนคอมพิเตอร์ และ การนำมาใช้จริงในรูปแบบต่างๆ เริ่มจากการแกะโค้ดเว็บเล่นๆ จนกระทั่งสู่การวางโค้ดจริง และนำไปต่อยอดในอนคต ระหว่างที่ผมก้าวเดินมาผมก็ได้จดจำสิ่งต่างๆ ไว้ใช้ในการสร้างและออกแบบไว้ และเกิดข้อผิดพลาดบ่อยๆแต่ก็ลงมือแก้ เพราะงานที่ดีมักมาจากการลองซ้ำหลายรอบ</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>นักพัฒนาระดับจูเนียร์</dd></div>
+          <div><dt>Interests</dt><dd>3D บนเว็บ, แอนิเมชัน, UI ที่ใช้ง่าย/ 3D Model /3D animation</dd></div>
+          <div><dt>Learning</dt><dd>WebGL shader</dd></div>
+        </dl>
+      </div>
+      <div class="skills">
+        <div class="group">
+          <h3>Front-end</h3>
+          <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">React</span><span class="chip">Tailwind</span></div>
+        </div>
+        <div class="group">
+          <h3>3D &amp; Motion</h3>
+          <div class="chips"><span class="chip">Three.js</span><span class="chip">WebGL</span><span class="chip">GSAP</span><span class="chip">Blender</span></div>
+        </div>
+        <div class="group">
+          <h3>Tools</h3>
+          <div class="chips"><span class="chip">Git &amp; GitHub</span><span class="chip">Figma</span><span class="chip">VS Code</span><span class="chip">Vite</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap stats">
+      <div class="stat glint"><span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></span><span class="stat-num" data-count="0">0</span><div class="stat-text"><b>Projects</b><span>ผลงานที่ทำเสร็จแล้ว</span></div></div>
+      <div class="stat glint"><span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg></span><span class="stat-num" data-count="0">0</span><div class="stat-text"><b>Certificates</b><span>ทักษะที่ผ่านการรับรอง</span></div></div>
+      <div class="stat glint"><span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 3h12v7a6 6 0 0 1-12 0z"/><path d="M12 16v3"/><path d="M8 21h8"/></svg></span><span class="stat-num" data-count="0">0</span><div class="stat-text"><b>Awards</b><span>รางวัลที่ได้รับ</span></div></div>
+    </div>
+  </section>
+
+  <!-- MISSIONS (Portfolio) -->
+  <section id="missions">
+    <div class="wrap work">
+      <div class="work-head">
+        <div>
+          <p class="eyebrow">Missions</p>
+          <h2 class="title">ผลงานที่ภูมิใจ</h2>
+        </div>
+      </div>
+      <div class="projects" id="projects" aria-live="polite">
+      </div>
+    </div>
+
+    <div class="wrap music-wrap">
+    <div class="music glint" id="music">
+      <div class="music-bg" aria-hidden="true"></div>
+      <div class="music-copy">
+        <h2 class="music-title">ฟังเพลง<br><span>กระตุ้นไอเดีย</span></h2>
+        <p class="lead">เพลงที่สร้างจิตนาการ และ พาผมเดินหน้าทำงานต่อได้ ลองฟังเพื่อปลุกไฟในตัวคุณดู</p>
+                <div class="now-chip" id="now-chip" hidden>
+          <img alt="" id="now-img" width="56" height="56" decoding="async">
+          <div><small>กำลังเล่น</small><b id="now-title">—</b></div>
+        </div>
+        <a class="btn btn-ghost" href="https://open.spotify.com/playlist/3TVNRzGhtX9vNgT4y3FaaG" id="playlist-link" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>เปิดเพลย์ลิสต์ใน Spotify</span></a>
+      </div>
+      <div class="player">
+        <div id="spotify-embed">
+          <iframe class="spotify" title="เพลย์ลิสต์ Spotify" src="https://open.spotify.com/embed/playlist/3TVNRzGhtX9vNgT4y3FaaG?utm_source=generator" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- SIGNAL (Contact) -->
+  <section id="signal">
+    <div class="wrap contact">
+      <div>
+        <p class="eyebrow">Signal</p>
+        <h2 class="title">ช่องติดต่อ</h2>
+        <p class="lead">ติดต่อมาได้เลย ติดต่อสอบถาม เรื่องต่างๆ</p>
+
+        <div class="reach">
+          <div class="reach-item">
+            <span class="reach-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+            <div class="reach-text"><span class="k">Email</span><span class="mail" id="mail">Preakp9@gmail.com</span></div>
+            <button class="btn btn-ghost copy-btn" id="copy" type="button">คัดลอก</button>
+          </div>
+          <div class="reach-item">
+            <span class="reach-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div class="reach-text"><span class="k">Base</span><span class="mail">จังหวัดพะเยา เมืองพะเยา</span></div>
+          </div>
+        </div>
+
+        <div class="find">
+          <span class="label">FIND ME</span>
+          <a class="social" href="https://github.com/Breakerxxx90" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+          <a class="social" href="https://www.instagram.com/mr_sthapron/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+          <a class="social" href="https://www.tiktok.com/@breakstarporn" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>
+        </div>
+      </div>
+
+      <form class="panel form" id="contact-form" novalidate>
+        <div class="chan"><span class="dot-live" aria-hidden="true"></span><span>Channel open</span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <h3>Messege to me</h3>
+        <div class="field">
+          <label for="f-name">From </label>
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="ชื่อของคุณ" required>
+        </div>
+        <div class="field">
+          <label for="f-email">Reply to</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="f-msg">Message · ข้อความ</label>
+          <textarea id="f-msg" name="message" rows="5" placeholder="เล่าให้ฟังหน่อยว่าอยากทำอะไร" required></textarea>
+        </div>
+        <button class="btn btn-primary send" id="send" type="submit">ส่งสัญญาณ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <footer class="foot-line">© 2026 Mr.SATHAPORN TALABTHAISONG -- End of transmission</footer>
+    </div>
+  </section>
+
+</main>
+
+  <!-- เพลงพื้นหลัง: วางไฟล์ไว้ที่ audio/music.mp3 (ถ้าไม่มีไฟล์ จะใช้เสียงบรรยากาศสังเคราะห์แทน) -->
+  <audio id="bgm" src="audio/music.mp3" loop preload="none"></audio>
+
+  <script src="sfx.js"></script>
+  <script src="warp.js"></script>
+  <script src="projects.js"></script>
+  <script src="script.js"></script>
+    <script type="module">
+/* ===========================================================================
+   Space3D: ฉากระบบสุริยะ (จาก orbit.html) เป็นพื้นหลังหน้าแรก
+   - เลื่อนหน้า = กล้องบินไปดาวแต่ละดวง  Launch=ภาพรวม / Crew=Earth / Missions=Jupiter / Signal=Neptune
+   - กดลิงก์ที่มี data-warp = ยาน STARBLADE ทำวาร์ป ดาวพุ่งเป็นเส้น แล้วแฟลชไปหน้าใหม่ (เรียกจาก warp.js)
+   โมเดลอยู่ที่ models/*.glb  (ไม่มีไฟล์ไหน = ใช้ลูกกลมแทน)  ต้องเปิดผ่าน Live Server / GitHub Pages
+   =========================================================================== */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const DIRS = ['models/', '', 'assets/models/', 'model/'];   // หาไฟล์ .glb ตามโฟลเดอร์เหล่านี้ตามลำดับ ('' = โฟลเดอร์เดียวกับ index.html)
+const BODIES = [
+  { id: 'mercury', file: 'mercury', r: 0.38, orbit: 5.4, period: 12, spin: 0.5, tilt: 0, phase: 0.6, color: 0x9a9a9a },
+  { id: 'venus', file: 'venus', r: 0.62, orbit: 7.4, period: 19, spin: -0.3, tilt: 2.6, phase: 2.4, color: 0xd9a05b },
+  { id: 'earth', file: 'earth', r: 0.68, orbit: 9.6, period: 30, spin: 0.9, tilt: 23.4, phase: 4.0, color: 0x3b6fb5 },
+  { id: 'mars', file: 'mars', r: 0.48, orbit: 12.0, period: 45, spin: 0.85, tilt: 25, phase: 1.1, color: 0xb5562f },
+  { id: 'jupiter', file: 'jupiter', r: 1.55, orbit: 16.5, period: 75, spin: 1.3, tilt: 3, phase: 3.3, color: 0xc9a27a },
+  { id: 'neptune', file: 'neptune-web', r: 1.0, orbit: 24.5, period: 140, spin: 0.7, tilt: 28.3, phase: 0.2, color: 0x2f55d4, ref: 'core' }
+];
+const MOON = { id: 'moon', file: 'moon', r: 0.19, orbit: 1.5, period: 5, spin: 0.3, color: 0xbbbbbb };
+const SHIP = { file: 'starblade', size: 0.9, orbit: 14.6, period: 34, incl: 14 * Math.PI / 180 };
+const FOCUS = [null, 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'neptune'];       // ลำดับดาวที่กล้องเข้าไปดูใกล้ ๆ
+const SECTION_FOCUS = [0, 3, 5, 6];                                                                   // Launch / Crew / Missions / Signal
+const ATMO = { mercury: [.55, .7, 1], venus: [1, .55, .5], earth: [.2, .72, 1], mars: [1, .42, .4], jupiter: [1, .72, .55], neptune: [.28, .5, 1], moon: [.6, .75, 1] };   // สีชั้นบรรยากาศ
+const SUN_R = 2.2;
+const LOOK = { bloom: 0.75, bloomRadius: 0.55, bloomThreshold: 0.9, exposure: 1.05, sat: 1.25, aberration: 0.008, vignette: 0.85, nebula: 0.75 };   // ปรับโทนแสงเงาแบบภาพยนตร์อวกาศ (ตามคลิปอ้างอิง)
+
+(function boot() {
+  const Boot = window.Boot || { set() {}, done() {} };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas'); cv.id = 'space3d'; cv.setAttribute('aria-hidden', 'true');
+  const sky = document.getElementById('sky'); sky ? sky.after(cv) : document.body.prepend(cv);
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio <= 1.5, alpha: true }); } catch (e) { cv.remove(); Boot.done(); return; }   // ไม่รองรับ WebGL = ใช้พื้นหลัง 2D เดิม
+  let q = Math.min(devicePixelRatio, innerWidth < 700 ? 1.25 : 1.5), qSaved = 0;       // ความละเอียดการเรนเดอร์ (ลดอัตโนมัติถ้าเครื่องช้า)
+  let composer = null;
+  const dpr = () => q, applyQ = () => { renderer.setPixelRatio(q); renderer.setSize(innerWidth, innerHeight, false); if (composer) { composer.setPixelRatio(q); composer.setSize(innerWidth, innerHeight); } };
+  renderer.setPixelRatio(dpr()); renderer.setSize(innerWidth, innerHeight, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = LOOK.exposure;
+
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 700); scene.add(camera);
+  scene.add(new THREE.PointLight(0xfff4ec, 6.2, 0, 0), new THREE.AmbientLight(0x1b2a8a, 0.06));
+
+  /* ---------- ดวงอาทิตย์ ดาวพื้นหลัง วงโคจร ---------- */
+  const glowTex = (r, g, b) => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(0.3, `rgba(${r},${g},${b},.4)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+  };
+  const sun = new THREE.Group(); scene.add(sun);
+  sun.add(new THREE.Mesh(new THREE.SphereGeometry(SUN_R, 48, 24), new THREE.MeshBasicMaterial({ color: 0xffd58a })));
+  const halos = [[9, [255, 170, 80], 0.9], [18, [255, 120, 60], 0.35], [34, [255, 90, 40], 0.16]].map(([s, col, o]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(...col), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.set(s, s, 1); sun.add(sp); return sp;
+  });
+  const nebula = new THREE.Mesh(new THREE.SphereGeometry(420, 48, 24), new THREE.ShaderMaterial({   // ท้องฟ้าเนบิวลาฟ้า/ชมพูม่วงจาง ๆ แทนพื้นหลังดำเรียบ
+    uniforms: { uI: { value: LOOK.nebula } }, side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 vD;uniform float uI;
+      float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+      float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.02+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+      void main(){vec3 d=normalize(vD);
+        float band=exp(-pow(dot(d,normalize(vec3(.35,1.,.15)))*2.4,2.));                     // แถบทางช้างเผือกเอียง
+        float w=fbm(d*2.4),n1=fbm(d*3.+w*1.6),n2=fbm(d*5.5+vec3(7.)+w);
+        vec3 c=vec3(.004,.006,.02);
+        c+=vec3(.04,.11,.42)*smoothstep(.38,.8,n1)*(.35+.9*band);                             // เมฆฟ้าน้ำเงิน
+        c+=vec3(.5,.06,.36)*smoothstep(.5,.85,n2)*band*.7;                                     // เมฆชมพูม่วง
+        c+=vec3(.15,.55,1.)*pow(smoothstep(.55,.85,n1*n2*1.8),2.)*band*.5;                     // แกนสว่างสีฟ้า
+        gl_FragColor=vec4(c*uI,1.);}` }));
+  nebula.renderOrder = -1; scene.add(nebula);
+  const stars = (() => {
+    const n = 2200, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const r = 250 + Math.random() * 120, t = Math.random() * 6.283, p = Math.acos(2 * Math.random() - 1); pos.set([r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.4, sizeAttenuation: false, color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false })); scene.add(p);
+    const m = 260, bp = new Float32Array(m * 3), bc = new Float32Array(m * 3), pal = [[1, 1, 1], [.55, .85, 1], [1, .6, .9], [.7, .75, 1]];   // ดาวดวงใหญ่สีฟ้า/ชมพู ให้ bloom เรืองแสงเป็นประกาย
+    for (let i = 0; i < m; i++) { const r = 240 + Math.random() * 100, t = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1); bp.set([r * Math.sin(ph) * Math.cos(t), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(t)], i * 3); const k = pal[i % 4], b = 1.4 + Math.random() * 1.6; bc.set([k[0] * b, k[1] * b, k[2] * b], i * 3); }
+    const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(bp, 3)); g2.setAttribute('color', new THREE.BufferAttribute(bc, 3));
+    const dot = glowTex(255, 255, 255); p.add(new THREE.Points(g2, new THREE.PointsMaterial({ map: dot, size: 4.5, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    return p;
+  })();
+  const ring = (rad, color, op, tf) => {
+    const pts = []; for (let i = 0; i < 256; i++) { const a = i / 256 * 6.283, v = new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad); if (tf) v.applyEuler(tf); pts.push(v); }
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })));
+  };
+  BODIES.forEach(b => ring(b.orbit, 0x7de6ff, 0.16));
+  ring(SHIP.orbit, 0x8b6bff, 0.3, new THREE.Euler(SHIP.incl, 0, 0));
+
+  /* ---------- โพสต์โปรเซส: bloom + เกรดสีแบบคลิป (ฟ้าเข้ม/ชมพู, ขอบสีเหลื่อม, ขอบจอมืด) ---------- */
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType }));
+  composer.setPixelRatio(q); composer.setSize(innerWidth, innerHeight);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } },   // กรองพิกเซลค่าเพี้ยน (NaN/Inf) ก่อนเข้า bloom ไม่งั้นจะกลายเป็นก้อนดำกระพริบบนดาว
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(c.r!=c.r||c.g!=c.g||c.b!=c.b||c.a!=c.a)c=vec4(0.,0.,0.,1.);gl_FragColor=clamp(c,0.,32.);}' }));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), LOOK.bloom, LOOK.bloomRadius, LOOK.bloomThreshold); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSat: { value: LOOK.sat }, uCA: { value: LOOK.aberration }, uVig: { value: LOOK.vignette } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D tDiffuse;uniform float uSat,uCA,uVig;varying vec2 vUv;
+      void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 o=d*r2*uCA*4.;
+        vec4 base=texture2D(tDiffuse,vUv);vec3 c=vec3(texture2D(tDiffuse,vUv+o).r,base.g,texture2D(tDiffuse,vUv-o).b);   // chromatic aberration ที่ขอบจอ
+        float l=dot(c,vec3(.2126,.7152,.0722));
+        c=mix(vec3(l),c,uSat);                                                         // สีสดขึ้น
+        c+=vec3(.0,.012,.045)*(1.-smoothstep(.0,.3,l));                                // เงาอมน้ำเงินเข้ม
+        c*=mix(vec3(1.),vec3(1.03,.98,1.06),smoothstep(.45,1.,l));                     // ไฮไลต์อมชมพูม่วงนิด ๆ
+        c=clamp(c,0.,1.);c=c*c*(3.-2.*c)*.35+c*.65;                                     // คอนทราสต์ (S-curve)
+        c*=1.-uVig*r2*1.1;                                                              // ขอบจอมืด
+        gl_FragColor=vec4(c,1.);}` }));
+
+  /* ---------- โหลดโมเดล ---------- */
+  const loader = new GLTFLoader();
+  const tryLoad = (url) => new Promise(res => loader.load(url, g => res(g.scene), undefined, () => res(null)));
+  const load0 = async f => {
+    const urls = []; if (window.EMBED && window.EMBED[f]) urls.push(window.EMBED[f]);     // เหมือน orbit: ใช้โมเดลที่ฝังไว้ก่อน
+    DIRS.forEach(d => urls.push(d + f + '.glb'));
+    for (const u of urls) { const m = await tryLoad(u); if (m) return m; }
+    console.warn('[Space3D] โหลด ' + f + ' ไม่ได้: ตรวจว่า models-embed.js อยู่ข้าง index.html');
+    return null;
+  };
+  const load = async f => { const m = await load0(f); tick(); return m; };
+  function fit(model, radius, refName) {      // วัดขนาดจริงของโมเดลแล้วปรับสเกลให้ได้รัศมีที่ต้องการ
+    const ref = (refName && model.getObjectByName(refName)) || model;
+    const box = new THREE.Box3().setFromObject(ref, true), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    model.position.sub(c); const h = new THREE.Group(); h.add(model); h.scale.setScalar(radius * 2 / Math.max(s.x, s.y, s.z)); return h;
+  }
+  const objs = {};
+  function makeBody(def, model, parent) {
+    const pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
+    let inner, core = model && model.getObjectByName('core');
+    if (model) {
+      if (def.id === 'neptune' && !core) model.traverse(o => { if (/^neptune2/i.test(o.name) && o.parent) setTimeout(() => o.parent && o.parent.remove(o)); });
+      model.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.isMeshStandardMaterial) { m.envMapIntensity = 0.08; m.needsUpdate = true; } }); });
+      inner = fit(model, def.r, def.ref);
+    } else inner = new THREE.Mesh(new THREE.SphereGeometry(def.r, 48, 24), new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.9 }));
+    if (core) tilt.add(inner); else spin.add(inner);
+    tilt.rotation.z = (def.tilt || 0) * Math.PI / 180; tilt.add(spin); pivot.add(tilt); (parent || scene).add(pivot);
+    const at = ATMO[def.id];
+    if (at) {
+      const col = new THREE.Color(at[0], at[1], at[2]), vs = 'varying vec3 wN,wP,wC;void main(){wN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);wP=w.xyz;wC=modelMatrix[3].xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+      pivot.add(new THREE.Mesh(new THREE.SphereGeometry(def.r * 1.16, 64, 32), new THREE.ShaderMaterial({   // หมอกเรืองแสงหนารอบดาว (ด้านมืดยังมีแสงฟ้าจาง ๆ)
+        uniforms: { c: { value: col } }, transparent: true, blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false, vertexShader: vs,
+        fragmentShader: 'uniform vec3 c;varying vec3 wN,wP,wC;void main(){vec3 n=normalize(wN);float d=dot(n,normalize(cameraPosition-wP));float f=pow(clamp(-d,0.,1.),2.2)*4.5;float l=smoothstep(-.35,.7,dot(n,normalize(-wC)));float a=f*(.15+.95*l);gl_FragColor=vec4(c*a,clamp(a,0.,1.));}'
+      })));
+      pivot.add(new THREE.Mesh(new THREE.SphereGeometry(def.r * 1.012, 64, 32), new THREE.ShaderMaterial({   // ขอบสว่างจ้า (rim light) ฝั่งที่โดนแสง เหมือนเสี้ยวสว่างในคลิป
+        uniforms: { c: { value: col } }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, vertexShader: vs,
+        fragmentShader: 'uniform vec3 c;varying vec3 wN,wP,wC;void main(){vec3 n=normalize(wN);float v=clamp(dot(n,normalize(cameraPosition-wP)),0.,1.);float r=pow(max(1.-v,0.),3.2);float l=smoothstep(-.15,.55,dot(n,normalize(-wC)));vec3 k=mix(c,vec3(1.),r*r*.6)*r*(.08+1.7*l);gl_FragColor=vec4(k,1.);}'
+      })));
+    }
+    return (objs[def.id] = { def, pivot, spinT: core || spin, r: def.r, wp: new THREE.Vector3() });
+  }
+
+  /* ---------- ยาน STARBLADE ---------- */
+  const ship = { pivot: new THREE.Group(), engines: [], ready: false };
+  function makeShip(model) {
+    const rot = new THREE.Group(); rot.rotation.y = Math.PI / 2;            // หัวยานเดิมชี้ -X หมุนให้ชี้ +Z
+    if (model) {
+      rot.add(fit(model, SHIP.size / 2));
+      const tex = glowTex(125, 230, 255);
+      [[0.96, 0, 0.22], [0.96, 0, -0.22]].forEach(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x7de6ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); s.position.set(...p); s.scale.set(0.45, 0.45, 1); model.add(s); ship.engines.push(s); });
+    } else rot.add(new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.9, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8899aa })));
+    ship.pivot.add(rot); scene.add(ship.pivot); ship.ready = true;
+  }
+  const shipPos = (a, out) => out.set(Math.cos(a) * SHIP.orbit, 0, Math.sin(a) * SHIP.orbit).applyEuler(new THREE.Euler(SHIP.incl, 0, 0));
+
+  const pageReady = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
+  /* ---------- หน้าโหลด: ดาวน์โหลดไฟล์โมเดลพร้อมแถบความคืบหน้า (0-55 เปอร์เซ็นต์) -> แปลงโมเดล (55-90) -> เตรียมฉาก (90-100) ---------- */
+  const EMBEDS = [['models-embed.js', 17605417]];                           // [ไฟล์, ขนาดจริง(ไบต์)]
+  async function loadEmbeds() {
+    const total = EMBEDS.reduce((s, e) => s + e[1], 0); let acc = 0;
+    for (const [url, size] of EMBEDS) {
+      let got = 0; const upd = () => { const f = (acc + Math.min(got, size)) / total; Boot.set(0.55 * f, 'กำลังดาวน์โหลดโมเดล 3D'); };
+      try {
+        const res = await fetch(url); if (!res.ok) throw new Error(res.status);
+        let text;
+        if (res.body && res.body.getReader) { const rd = res.body.getReader(), parts = []; for (;;) { const r = await rd.read(); if (r.done) break; parts.push(r.value); got += r.value.length; upd(); } text = await new Blob(parts).text(); }
+        else text = await res.text();
+        const s = document.createElement('script'); s.textContent = text; document.head.appendChild(s); s.remove();
+      } catch (err) {                                  // เช่นเปิดแบบ file:// ที่ fetch ไม่ได้: โหลดด้วย <script src> แทน (ไม่มีแถบละเอียด)
+        await new Promise(res => { const s = document.createElement('script'); s.src = url; s.onload = s.onerror = res; document.head.appendChild(s); });
+      }
+      acc += size; upd();
+    }
+  }
+  let mDone = 0, mTotal = 1; const tick = () => Boot.set(0.55 + 0.35 * Math.min(1, ++mDone / mTotal), 'กำลังแปลงโมเดล 3D (' + Math.min(mDone, mTotal) + '/' + mTotal + ')');
+  pageReady.then(loadEmbeds).then(() => { mTotal = BODIES.length + 3; return Promise.all([...BODIES, MOON, SHIP, { file: 'rift' }].map(d => load(d.file))); }).then(res => {
+    BODIES.forEach((d, i) => makeBody(d, res[i]));
+    makeBody(MOON, res[BODIES.length], objs.earth.pivot);
+    makeShip(res[BODIES.length + 1]);
+    makeRift(res[BODIES.length + 2]);
+    try { renderer.compile(scene, camera); } catch (e) {}
+    Boot.set(0.96, 'กำลังเตรียมฉาก'); document.body.classList.add('has3d');
+    requestAnimationFrame(() => requestAnimationFrame(() => Boot.done()));
+    setTimeout(loadExtras, 1200);                                           // ดวงอาทิตย์จริง + กาแล็กซี โหลดหลังหน้าเว็บขึ้นแล้ว
+  });
+
+  /* ---------- วาร์ป: ใช้เอฟเฟกต์เดิมของ warp.js (เส้นดาว/แฟลช 2D) แล้วให้ยานตัวใหญ่อยู่ข้างจอขวา ซ้อนอยู่ด้านบน ---------- */
+  const key = new THREE.DirectionalLight(0xcfe6ff, 0), rim = new THREE.DirectionalLight(0x8b6bff, 0);
+  key.position.set(-2, 2, 3); rim.position.set(3, 1, -2); key.target.position.set(0, 0, -5); rim.target.position.set(0, 0, -5);
+  camera.add(key, key.target, rim, rim.target);                              // ไฟส่องยานโดยเฉพาะตอนวาร์ป
+  let W = null, S = 4.6; const hidden = [], ease = x => x * x * (3 - 2 * x), clamp01 = x => Math.max(0, Math.min(1, x));
+  const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), pos = new THREE.Vector3(), nose = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  const dirv = new THREE.Vector3(-0.7, 0.1, -1).normalize(), dirEnd = new THREE.Vector3(0, 0, -1);   // หัวยานตอนจอด (เฉียงเข้าจอ) -> ทิศพุ่งสุดท้าย = พุ่งเข้าไปในมิติตรงจุดกลางอุโมงค์
+  const VMAX = 230;                                                          // ความเร็วสูงสุดตอนพุ่ง (หน่วย/วินาที)
+
+  /* ลำแสงไอพ่นท้ายยาน: 2 แผ่นไขว้กัน จางหายไปทางท้าย ยืดตามความเร็ว */
+  const trail = new THREE.Group(); trail.visible = false; ship.pivot.add(trail);
+  (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+    let g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(160,225,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    x.globalCompositeOperation = 'destination-in'; g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: 0x8fe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const geo = new THREE.PlaneGeometry(0.55, 3).rotateX(-Math.PI / 2).translate(0, 0, -1.95);
+    const t1 = new THREE.Mesh(geo, mat), t2 = new THREE.Mesh(geo, mat); t2.rotation.z = Math.PI / 2; trail.add(t1, t2); trail.userData.mat = mat;
+  })();
+
+  /* ---------- ตกแต่งหน้า index: ดวงอาทิตย์จริง (sun.glb) ----------
+     โหลดทีหลังหน้าเว็บขึ้นแล้ว (space-extra.js) ไม่รวมในหน้าโหลด  ลูกกลมสีเรียบเดิมยังแสดงอยู่จนกว่าจะโหลดเสร็จ */
+  let sunCore = null, sunLayer = null;
+  async function loadExtras() {
+    try {
+      await new Promise(res => { const s = document.createElement('script'); s.src = 'space-extra.js'; s.onload = s.onerror = res; document.head.appendChild(s); });
+      const X = window.EMBED_X; if (!X || !X.sun) return;
+      const sm = await tryLoad(X.sun);                           // วัสดุ transmission ที่หนักถูกแทนด้วยวัสดุเบา
+      if (sm) {
+        sm.traverse(o => {
+          if (!o.isMesh) return; const m = o.material, tex = m.emissiveMap || m.map;
+          if (/Core/.test(o.name)) { o.material = new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color().setScalar(1.25) }); sunCore = o.parent; }
+          else { o.material = new THREE.MeshBasicMaterial({ map: m.map || tex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }); sunLayer = o.parent; }
+        });
+        sm.scale.setScalar(SUN_R / 10); sun.children[0].visible = false; sun.add(sm);
+      }
+    } catch (err) { console.warn('[Space3D] โหลดดวงอาทิตย์ไม่ได้', err); }
+  }
+  function extrasTick(dt) {
+    if (sunCore) { sunCore.rotation.z = T * 0.05; sunLayer.rotation.z = -T * 0.03; }     // ดวงอาทิตย์หมุนช้า ๆ สองชั้นคนละความเร็ว
+  }
+
+  /* ---------- เอฟเฟกต์แสงตอนวาร์ป ---------- */
+  const sm = (r, g, b, dt) => new THREE.SpriteMaterial({ map: glowTex(r, g, b), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: dt });
+  const fl = new THREE.Sprite(sm(150, 230, 255, false)), sk = new THREE.Sprite(sm(170, 235, 255, false)),   // แสงวาบที่ท้ายยาน + เส้นแสงแนวนอนแบบเลนส์อนามอร์ฟิก
+        por = new THREE.Sprite(sm(150, 175, 255, true)), core = new THREE.Sprite(sm(255, 255, 255, true));  // แสงเรืองที่ปลายอุโมงค์ (จุดที่คลิก) ยิ่งใกล้ยิ่งสว่าง
+  const shock = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 96), new THREE.MeshBasicMaterial({ color: 0xaee8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));   // คลื่นกระแทกตอนออกตัว
+  const eng = new THREE.PointLight(0x7de6ff, 0, 0, 2); eng.position.set(0, 0, -0.75); ship.pivot.add(eng);          // แสงฟ้าจากเครื่องยนต์ส่องตัวยาน
+  const fx = [fl, sk, por, core, shock], tb = new THREE.Vector3(), tgt = new THREE.Vector3(); fx.forEach(o => { o.visible = false; o.renderOrder = 5; camera.add(o); });
+
+  /* ---------- รูหนอน: เนบิวลาบิดเป็นเกลียวเข้าหาปากอุโมงค์เอียงวงรี ข้างในสว่างจ้า (เกิดที่จุดที่คลิก) ---------- */
+  const wu = { uT: { value: 0 }, uOpen: { value: 0 }, uZoom: { value: 0 }, uC: { value: new THREE.Vector2(0.5, 0.5) }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight) } };
+  const worm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: wu, transparent: true, depthWrite: false, premultipliedAlpha: true,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.99995,1.);}',
+    fragmentShader: `varying vec2 vUv;uniform float uT,uOpen,uZoom;uniform vec2 uC,uRes;
+      float sq(float x){return x*x;}
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+      void main(){
+        float k=smoothstep(0.,1.,uOpen); if(k<=.001) discard;
+        vec2 p=(vUv-uC)*vec2(uRes.x/uRes.y,1.);
+        float ca=cos(.3),sa=sin(.3); p=mat2(ca,-sa,sa,ca)*p; p.y*=1.1; p/=1.+7.*uZoom*uZoom;       // เอียงเล็กน้อย + ซูมเข้าหาแกนกลางตอนยานเข้าไป
+        float r=length(p),a=atan(p.y,p.x),Rd=.045+.04*k,Rr=3.2*Rd;                                  // Rd = รัศมีแกนดำ, Rr = วงแหวนเงิน
+        float tw=a+(1.8*k)/(r*4.+.3)+uT*.12;                                                         // บิดเป็นเกลียว ยิ่งใกล้แกนยิ่งบิดมาก
+        vec2 q=vec2(cos(tw),sin(tw))*pow(r+.02,.7)*3.+vec2(uT*.01,0.);
+        float d=fbm(q*2.2+fbm(q*3.)*1.2),d2=fbm(q*1.5+3.7);
+        vec3 neb=mix(vec3(.16,.05,.3),vec3(.75,.25,.6),smoothstep(.35,.8,d))+vec3(1.,.5,.3)*smoothstep(.7,.92,d2)*.35;   // เนบิวลาม่วงชมพู
+        vec2 g=q*40.; float hs=h(floor(g));
+        neb+=vec3(1.,.9,.85)*step(.975,hs)*smoothstep(.5,0.,length(fract(g)-.5))*(.6+.4*sin(uT*4.+hs*60.))*1.4;     // ดาวระยิบ
+        float na=k*smoothstep(1.3,.1,r)*(.3+.9*d); vec3 c=neb*na; float al=na;
+        float fm=smoothstep(Rd*1.6,Rd*2.4,r)*(1.-smoothstep(Rr*.92,Rr*1.05,r))*k*.85;                // ปล่องสีน้ำตาลอมแดงรอบแกน
+        vec3 fc=vec3(.32,.15,.17)*(.35+.75*(.5+.5*sin(log(r+.01)*20.-uT*1.2+d*3.)))*(.6+.8*d);
+        float arm=smoothstep(.55,.85,fbm(vec2(tw*1.3,log(r+.01)*3.4)+uT*.04))*smoothstep(Rd*1.8,Rd*3.,r)*(1.-smoothstep(Rr*.85,Rr,r));
+        fc=mix(fc,vec3(.62,.2,.5)*(.5+d),arm*.85);                                                   // แขนฝุ่นม่วงที่พาดเป็นเกลียว
+        c=c*(1.-fm)+fc*fm; al=al+fm*(1.-al);
+        for(int i=0;i<3;i++){                                                                        // วงแหวนเงินแตกร้าว 3 ชั้น
+          float Ri=Rr*(.9+.1*float(i)),band=exp(-sq((r-Ri)/(Rr*.035))),t=fbm(vec2(a*8.+float(i)*3.,(r-Ri)*50.)+d*2.);
+          float aa=band*k*.9; c=c*(1.-aa)+mix(vec3(.2,.17,.26),vec3(.95,.92,1.),smoothstep(.45,.78,t))*aa; al=al+aa*(1.-al);
+        }
+        float gl=exp(-sq((r-Rd*1.3)/(Rd*.75))),halo=exp(-max(r-Rd,0.)/(Rd*1.6));                      // แสงส้มขาวรอบแกน (ด้านบนซ้ายสว่างกว่า)
+        float side=.7+.6*clamp(dot(normalize(p+vec2(1e-5)),vec2(-.45,.85)),-1.,1.);
+        c+=mix(vec3(1.,.5,.18),vec3(1.,.95,.85),gl*gl)*(gl*2.4+halo*.7)*side*k; al=max(al,clamp(gl*1.2+halo*.6,0.,1.)*k);
+        float inside=1.-smoothstep(Rd*.96,Rd*1.04,r), core=smoothstep(.3,1.,uZoom);                   // แกนดำสนิท ค่อยกลายเป็นแสงขาวตอนเข้าไป
+        c=c*(1.-inside)+vec3(core)*inside*k; al=mix(al,k,inside);
+        c+=vec3(.35,.2,.9)*exp(-sq((r-Rd)/(Rd*.1)))*.9*k;
+        gl_FragColor=vec4(c,clamp(al,0.,1.));
+      }` }));
+  worm.frustumCulled = false; worm.visible = false; camera.add(worm); fx.push(worm);
+
+  /* ---------- ประตูมิติ rift.glb: เปิดที่จุดคลิก เอียงเป็นมุมเฉียง หมุนช้า ๆ ยานบินทะลุรูกลาง ---------- */
+  const gate = new THREE.Group(), gspin = new THREE.Group(), gpos = new THREE.Vector3(), GD = 30, GS = 0.255 * GD;   // GD = ระยะประตู, GS = สเกล (วงนอกประมาณ 40% ของความสูงจอ)
+  const RIFT_TINT = 0xffa05a;                                                 // สีสายฟ้าของประตู (โทนส้มอุ่นตามภาพอ้างอิง) ใส่ null = ใช้สีน้ำเงินเดิมของโมเดล
+  let riftMats = [];
+  gate.visible = false; camera.add(gate);
+  function makeRift(m) {
+    if (!m) return;
+    const holder = new THREE.Group(); holder.rotation.y = -Math.PI / 2;      // โมเดลหันหน้าประตูไปทาง +X -> หมุนให้หันเข้าหากล้อง
+    m.position.set(-0.0148, -0.084, -0.06);                                  // ย้ายจุดศูนย์กลางโมเดลมาที่จุดหมุน
+    m.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false;
+      if (o.name === 'Rift_Background_0') { o.visible = false; return; }
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(x => { if (RIFT_TINT != null) x.emissive.setHex(RIFT_TINT); riftMats.push([x, (x.emissiveIntensity || 1) * (RIFT_TINT != null ? 0.55 : 1)]); });
+    });
+    gspin.add(m); holder.add(gspin); gate.add(holder);                         // gate -> holder -> gspin -> โมเดล
+  }
+  gate.rotation.set(0, 0.55, -0.3); gate.scale.setScalar(0.001);             // เอียงเฉียง (หมุนซ้ายขวา + เอียงข้าง)
+  const fxPush = () => fx.push(gate); fxPush();
+
+  window.Space3D = {
+    warp(ms, ox, oy) {                                                       // ox, oy = ตำแหน่งที่คลิก (พิกเซลบนจอ)
+      if (W || !ship.ready || reduce) return;
+      W = { t: 0, ms, off: new THREE.Vector3() };
+      qSaved = q; if (q > 1) { q = 1; applyQ(); }                            // ตอนวาร์ปเชเดอร์รูหนอนหนัก ลดความละเอียดชั่วคราว
+      const dz = 4.6, hh = dz * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect;
+      S = 4.6 * Math.max(0.5, Math.min(1, camera.aspect / 1.78));          // ยานตัวใหญ่ ย่อลงเล็กน้อยบนจอแคบ
+      P1.set(hw * 0.52, -hh * 0.05, -dz); P0.set(hw * 2.0, -hh * 0.1, -dz * 1.15);
+      const nx = (ox == null ? innerWidth / 2 : ox) / innerWidth * 2 - 1, ny = -((oy == null ? innerHeight / 2 : oy) / innerHeight * 2 - 1), th = Math.tan(camera.fov * Math.PI / 360);
+      gpos.set(nx * th * camera.aspect * GD, ny * th * GD, -GD); gate.position.copy(gpos); gate.scale.setScalar(0.001);
+      dirEnd.copy(gpos).sub(P1).normalize();   // ชี้ไปยังจุดไกลที่เมาส์คลิก: ยานพุ่งเข้าไปในตำแหน่งนั้นของจอ
+      dirv.set(dirEnd.x - 0.38, dirEnd.y + 0.08, dirEnd.z).normalize();        // ตอนจอด หัวยานหันเข้าจอทางเดียวกับจุดที่คลิก (เห็นเป็นมุมเฉียงจากท้ายยาน) ไม่ชี้ไปข้าง ๆ
+      tgt.set(nx * th * camera.aspect * 140, ny * th * 140, -140); por.position.copy(tgt); core.position.copy(tgt); fx.forEach(o => { o.visible = true; });
+      por.visible = core.visible = false; worm.renderOrder = 1;                                          // รูหนอนแทนแสงเรืองที่ปลายอุโมงค์
+      wu.uC.value.set((ox == null ? innerWidth / 2 : ox) / innerWidth, 1 - (oy == null ? innerHeight / 2 : oy) / innerHeight); wu.uRes.value.set(innerWidth, innerHeight);
+      W.bank = Math.max(-0.5, Math.min(0.5, -0.4 * (dirEnd.x - dirv.x)));      // เอียงลำตามทิศที่เลี้ยว
+      scene.children.forEach(o => { if (o !== camera && !o.isLight) { hidden.push([o, o.visible]); o.visible = false; } });   // ซ่อนดาว เหลือแต่ยาน
+      ship.pivot.removeFromParent(); camera.add(ship.pivot); ship.pivot.visible = true; ship.pivot.position.copy(P0); ship.pivot.scale.setScalar(S); trail.visible = true;
+      key.intensity = 3.2; rim.intensity = 2.2; cv.style.zIndex = 1001;       // ยกแคนวาสขึ้นเหนือ overlay ของ warp.js
+    },
+    reset() {                                                               // กด Back แล้วหน้ากลับมาจากแคช
+      if (qSaved > 1 && q === 1) { q = qSaved; applyQ(); } qSaved = 0;
+      W = null; hidden.forEach(([o, v]) => { o.visible = v; }); hidden.length = 0; key.intensity = rim.intensity = 0; cv.style.zIndex = '';
+      trail.visible = false; fx.forEach(o => { o.visible = false; }); wu.uOpen.value = 0; wu.uZoom.value = 0; eng.intensity = 0; camera.fov = 45; camera.updateProjectionMatrix();
+      if (ship.ready) { ship.pivot.removeFromParent(); ship.pivot.visible = true; ship.pivot.scale.setScalar(1); scene.add(ship.pivot); }
+    }
+  };
+  function warpStep(dt) {
+    W.t = Math.min(1, W.t + dt * 1000 / W.ms); const t = W.t, p = ship.pivot;
+    const inn = ease(clamp01(t / 0.28));                                     // ลอยเข้ามา (ชะลอนุ่ม ๆ)
+    const ch = ease(clamp01((t - 0.15) / 0.3));                              // เตรียมออกตัว: ยานถอยนิดหนึ่ง เครื่องยนต์ค่อย ๆ ติด
+    const u = clamp01((t - 0.4) / 0.6), sp = Math.pow(u, 1.7);             // ช่วงพุ่ง: เร่งต่อเนื่องแบบเดียวกับเส้นดาวของ warp.js
+    nose.lerpVectors(dirv, dirEnd, ease(clamp01(u / 0.3))).normalize();       // ปรับหัวให้ตรงเข้าจอ แล้วพุ่งตรงเข้าไปในมิติ
+    W.off.addScaledVector(nose, VMAX * sp * dt);                             // อินทิเกรตความเร็ว: ไม่กระตุกไม่ว่าเฟรมเรตเท่าไร
+    const recoil = 0.4 * ch * (1 - ease(clamp01(u * 3))), amp = 0.012 * ch * (1 - ease(clamp01(u * 2)));
+    pos.lerpVectors(P0, P1, 1 - Math.pow(1 - inn, 3)).addScaledVector(nose, -recoil).add(W.off);
+    pos.x += (Math.sin(T * 41) + Math.sin(T * 67 + 1.3)) * 0.5 * amp; pos.y += (Math.sin(T * 47 + 0.7) + Math.sin(T * 59)) * 0.5 * amp + Math.sin(T * 1.6) * 0.05 * (1 - u);   // สั่นแบบต่อเนื่อง ไม่สุ่มทีละเฟรม
+    p.position.copy(pos); p.quaternion.setFromUnitVectors(Z, nose); p.rotateZ(-0.3 + Math.sin(T * 1.5) * 0.06 * (1 - u) + W.bank * ease(clamp01(u / 0.3)));   // เอียงลำตามการเลี้ยว
+    p.scale.set(S * (1 - 0.12 * sp), S * (1 - 0.12 * sp), S * (1 + 0.08 * ch + 3.2 * sp));                      // ยืดตามความเร็ว
+    ship.engines.forEach((e, i) => { e.scale.setScalar(0.45 * (1 + 1.2 * ch + 3.5 * sp)); e.material.opacity = 0.85 + 0.15 * Math.sin(T * 40 + i); });
+    trail.scale.z = 0.12 + 0.9 * sp;                                           // ลำแสงท้ายสั้นตอนจอด (ไม่ชี้ทะลุกล้อง) แล้วยืดยาวเมื่อพุ่ง
+    trail.userData.mat.opacity = clamp01(0.12 + 0.45 * ch + 1.1 * sp);
+    const tail = 0.45 * S * (1 + 0.08 * ch + 3.2 * sp), pulse = 0.5 + 0.5 * Math.sin(T * 9);
+    tb.copy(pos).addScaledVector(nose, -tail);                                                              // ตำแหน่งเครื่องยนต์ท้ายยาน
+    fl.position.copy(tb); fl.scale.setScalar(S * (0.5 + 0.9 * ch + 2.2 * sp + 0.1 * pulse * ch)); fl.material.opacity = clamp01(0.15 + 0.5 * ch + 0.5 * sp);
+    sk.position.copy(tb); sk.scale.set(S * (3 + 2 * ch + 8 * sp), S * (0.12 + 0.25 * ch), 1); sk.material.opacity = clamp01(0.08 + 0.5 * ch + 0.4 * sp);
+    const e = clamp01(u / 0.3); shock.position.copy(tb); shock.scale.setScalar(S * (0.4 + 3.2 * ease(e))); shock.material.opacity = u > 0.001 ? 0.75 * (1 - e) * (1 - e) : 0;
+    por.scale.setScalar(8 + 150 * sp); por.material.opacity = clamp01(0.04 + 0.96 * sp);
+    core.scale.setScalar(3 + 50 * sp); core.material.opacity = clamp01(1.3 * sp - 0.1);
+    const gopen = ease(clamp01((t - 0.08) / 0.3)), gz = Math.pow(clamp01((t - 0.55) / 0.45), 2);       // ประตูเปิดแบบมีเด้งเกินเล็กน้อย แล้วบานใหญ่ตอนเข้าไป
+    gate.scale.setScalar(Math.max(0.001, GS * gopen * (1 + 0.12 * Math.sin(gopen * Math.PI)) * (1 + 2.2 * gz))); gspin.rotation.x = T * 0.45;
+    riftMats.forEach(([x, b]) => { x.emissiveIntensity = b * (0.8 + 0.25 * Math.sin(T * 11) + 0.7 * sp); });   // แสงกระพริบ + สว่างขึ้นเมื่อยานเข้าใกล้
+    wu.uT.value = T; wu.uOpen.value = ease(clamp01((t - 0.12) / 0.45)); wu.uZoom.value = Math.pow(clamp01((t - 0.55) / 0.45), 2);   // รูหนอนเปิดออก แล้วซูมกลืนทั้งจอตอนยานเข้าไป
+    eng.intensity = 8 * ch + 40 * sp; key.intensity = 3.2 + 1.5 * sp; rim.intensity = 2.2 + 3.5 * sp;
+    const fov = 45 + 16 * ease(u); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }   // มุมกล้องกว้างขึ้นเพิ่มความรู้สึกเร็ว
+  }
+
+  /* ---------- กล้อง: ตาม section + เมาส์ขยับเล็กน้อย ---------- */
+  let focus = 0; function setFocus(k) { focus = k; }                           // กล้องเลือกดาวตาม section เท่านั้น (ไม่มีแถบเลือกดาว)
+  const main = document.getElementById('main'), secs = main ? [...main.querySelectorAll('section')] : [];
+  let idx = -1;
+  const pick = () => { if (!main) return; const h = main.clientHeight; let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= h * 0.5) k = i; }); if (k !== idx) { idx = k; setFocus(SECTION_FOCUS[Math.min(k, SECTION_FOCUS.length - 1)]); } };
+  main && main.addEventListener('scroll', pick, { passive: true }); pick();
+  let mx = 0, my = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+  const want = new THREE.Vector3(), look = new THREE.Vector3(), lookNow = new THREE.Vector3(0, 0, 0), d = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
+  camera.position.set(0, 16, 40);
+  const overview = () => 40 * Math.max(1, 1.1 / camera.aspect);
+
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); applyQ(); });
+
+  let T = 0, TO = 0, os = 1, fa = 0.016, fc = 0; const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), 0.05); if (document.hidden) return;
+    fa += (dt - fa) * 0.05; if (++fc > 90 && fa > 0.026 && q > 0.75) { q = Math.max(0.75, q - 0.25); fc = 0; applyQ(); }   // ช้ากว่า ~38fps = ลดความละเอียดลงทีละขั้น
+    T += reduce ? dt * 0.15 : dt;
+    os += ((focus > 0 ? 0.1 : 1) - os) * (1 - Math.exp(-dt * 1.5)); TO += (reduce ? 0.15 : 1) * dt * os;
+    for (const id in objs) {
+      const o = objs[id], df = o.def;
+      if (id !== 'moon') { const a = df.phase + TO * 6.283 / df.period; o.pivot.position.set(Math.cos(a) * df.orbit, 0, Math.sin(a) * df.orbit); }
+      else { const a = TO * 6.283 / df.period; o.pivot.position.set(Math.cos(a) * df.orbit, 0, Math.sin(a) * df.orbit); }
+      o.spinT.rotation.y += df.spin * dt; o.pivot.getWorldPosition(o.wp);
+    }
+    if (ship.ready && !W) {
+      const a = T * 6.283 / SHIP.period; shipPos(a, ship.pivot.position); shipPos(a + 0.06, tmp); ship.pivot.lookAt(tmp); ship.pivot.rotateZ(Math.sin(T * 1.3) * 0.18);
+      ship.engines.forEach((s, i) => { s.scale.setScalar(0.45); s.material.opacity = 0.72 + 0.2 * Math.sin(T * 13 + i * 2) + 0.08 * Math.sin(T * 31); });
+    }
+    halos.forEach((h, i) => h.material.opacity = [0.9, 0.35, 0.16][i] * (0.94 + 0.06 * Math.sin(T * 1.6 + i)));
+    stars.rotation.y = T * 0.003;
+
+    const id = FOCUS[focus], o = id && objs[id];
+    if (!o) { const a = T * 0.04; want.set(Math.sin(a) * 9, 17, overview() * Math.cos(a * 0.6)); look.set(0, 0, 0); }
+    else {                                                                   // ซูมชิดดาว ดาวใหญ่เต็มจอฝั่งขวา ด้านมืดอยู่ซ้าย
+      const p = o.wp, r = o.r, dist = r * (camera.aspect > 1 ? 2.8 : 3.7), dr = Math.sin(T * 0.12) * 0.35;
+      d.set(p.x, 0, p.z).normalize(); rt.set(-d.z, 0, d.x);
+      const th = 1.3 + dr * 0.5;                                              // มุมจากทิศดวงอาทิตย์ ~75° เห็นด้านสว่างราว 2 ใน 3
+      want.copy(p).addScaledVector(d, -dist * Math.cos(th)).addScaledVector(rt, -dist * Math.sin(th)); want.y += r * 0.5;
+      look.copy(p); const side = camera.aspect > 1 ? r * 1.25 : 0;
+      tmp.copy(p).sub(want).cross(up).normalize(); look.addScaledVector(tmp, -side);
+    }
+    const pm = o ? 0.25 : 0.8; want.x += mx * pm; want.y -= my * pm * 0.6;
+    const k = 1 - Math.exp(-dt * 2.2);
+    camera.position.lerp(want, k); lookNow.lerp(look, k); camera.lookAt(lookNow);
+    extrasTick(dt);
+    if (W) warpStep(dt);
+    if (W || !composer) renderer.render(scene, camera); else composer.render(dt);   // ตอนวาร์ปแคนวาสต้องโปร่งใส จึงเรนเดอร์ตรงแบบเดิม
+  });
+})();
+
+  </script>
+</body>
+</html>

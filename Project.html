@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06040f">
+  <meta name="color-scheme" content="dark">
+  <title>ผลงาน | PORTFOLIO</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23ffc995'/%3E%3Cstop offset='.55' stop-color='%23ff7a8a'/%3E%3Cstop offset='1' stop-color='%234a1a63'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400..700&family=Noto+Sans+Thai:wght@400..700&family=Unbounded:wght@500..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="space3d.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<style>
+#boot{position:fixed;inset:0;box-sizing:border-box;z-index:99999;display:grid;align-items:end;justify-items:center;padding:0 0 clamp(28px,9vh,90px);background:#02030c;color:#f3eeff;font-family:'Noto Sans Thai','JetBrains Mono',system-ui,sans-serif;transition:opacity .7s ease,visibility .7s}
+#boot.out{opacity:0;visibility:hidden}
+#boot .worm{position:absolute;inset:0;width:100%;height:100%}
+#boot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;background:linear-gradient(transparent,rgba(3,2,14,.78))}
+#boot .bx{position:relative;z-index:1;width:min(380px,82vw);text-align:center;text-shadow:0 2px 14px rgba(2,2,20,.9);transition:opacity .35s ease}
+#boot.go .bx{opacity:0}
+#boot h2{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:.02em}
+#boot .lab{min-height:20px;font-size:13px;color:#d4cdf5}
+#boot .bar{height:4px;margin:16px 0 8px;border-radius:4px;background:rgba(200,190,255,.2);overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6a4bff,#ff7ae0,#7de6ff)}
+#boot .pct{font:600 12px/1 'JetBrains Mono',monospace;color:#8defff;letter-spacing:.1em}
+#boot .tip{margin-top:18px;font-size:12px;color:#a9a2cc;line-height:1.6}
+#boot .skip{display:none;margin-top:14px;padding:8px 18px;border:1px solid rgba(200,190,255,.35);border-radius:999px;background:rgba(10,6,40,.4);color:#f3eeff;font:inherit;font-size:12px;cursor:pointer}
+#boot.slow .skip{display:inline-block}
+</style>
+<style>
+/* อ่านตัวหนังสือง่ายบนฉากหลุมดำ: ไล่เฉดมืดฝั่งซ้ายหลังข้อความ + เงาตัวอักษรนุ่ม ๆ */
+body.has3d::before { background: linear-gradient(90deg, rgba(4,3,6,.88) 0%, rgba(4,3,6,.72) 30%, rgba(4,3,6,.25) 52%, transparent 66%), radial-gradient(ellipse at 70% 50%, transparent 45%, rgba(3,2,5,.55) 100%) !important; }
+body.has3d main { text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 18px rgba(0,0,0,.55); }
+@media (max-width: 760px) { body.has3d::before { background: linear-gradient(180deg, rgba(4,3,6,.35) 0%, rgba(4,3,6,.82) 45%, rgba(4,3,6,.9) 100%) !important; } }
+</style>
+</head>
+<body>
+<div id="boot" role="status" aria-live="polite">
+  <canvas class="worm" aria-hidden="true"></canvas>
+  <div class="bx">
+    <h2>กำลังเดินทาง</h2>
+    <div class="lab">เริ่มต้นระบบ...</div>
+    <div class="bar"><i></i></div>
+    <div class="pct">0%</div>
+    <p class="tip">ครั้งแรกอาจใช้เวลาสักครู่...</p>
+    <button class="skip" type="button">>ข้าม<</button>
+  </div>
+</div>
+<script>
+/* หน้าโหลดแบบอยู่ข้างในรูหนอน: เชเดอร์ WebGL มองลงอุโมงค์ ผนังเป็นเมฆม่วง-ชมพู-น้ำเงินบิดเป็นเกลียว วงแหวนฟ้าเรืองแสงเป็นช่วง ๆ ประกายพุ่งผ่าน แสงขาวอมชมพูที่ปลายอุโมงค์
+   เรนเดอร์ที่ความละเอียดครึ่งหนึ่งเพื่อไม่ให้หนัก ความเร็วเพิ่มตามเปอร์เซ็นต์การโหลด พอโหลดเสร็จแสงขาวจะขยายกลืนจอแล้วเข้าหน้าเว็บ */
+window.Boot=(function(){
+var el=document.getElementById('boot');if(!el)return{set:function(){},done:function(){}};
+var cv=el.querySelector('.worm'),bar=el.querySelector('.bar i'),pct=el.querySelector('.pct'),lab=el.querySelector('.lab'),skip=el.querySelector('.skip');
+var shown=0,target=0.02,fin=false,burst=0,bursting=false,T=0,Z=0,last=0,gl=null,U={},ext=null;
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});}catch(e){gl=null;}
+if(gl){
+  var FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uT,uZ,uG,uB;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p,float K){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float x0=mod(i.x,K),x1=mod(i.x+1.,K);return mix(mix(h(vec2(x0,i.y)),h(vec2(x1,i.y)),f.x),mix(h(vec2(x0,i.y+1.)),h(vec2(x1,i.y+1.)),f.x),f.y);}
+float fbm(vec2 p,float K){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p,K);p=vec2(p.x*2.,p.y*2.03+9.2);K*=2.;a*=.5;}return s;}
+void main(){
+  vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  p+=vec2(.025*sin(uT*.31),.02*cos(uT*.23));
+  float r=length(p),a=atan(p.y,p.x);
+  float d=.3/(r+.03);
+  float z=d+uZ;
+  float tw=a+.55*sin(d*.6+uT*.2)+d*.3;
+  float A=tw*0.95493;
+  vec2 q=vec2(A,z*3.2);
+  float c1=fbm(q+vec2(0.,uT*.05),6.),c2=fbm(vec2(q.x*2.,q.y*1.5+7.3),12.),c3=fbm(vec2(q.x*2.,q.y*1.3-3.1),12.);
+  vec3 col=vec3(.02,.015,.14);
+  col=mix(col,vec3(.40,.10,.85),smoothstep(.34,.78,c1));
+  col=mix(col,vec3(.95,.28,.82),smoothstep(.55,.9,c2)*.75);
+  col=mix(col,vec3(.08,.45,1.),smoothstep(.45,.85,c3)*.85);
+  float zr=z*.9+.3*fbm(vec2(A*2.,z*.8),12.);
+  float rb=abs(fract(zr)-.5)*2.;
+  float fade=smoothstep(.05,.22,r);
+  float ring=pow(1.-rb,4.)*smoothstep(.25,.6,fbm(vec2(A*2.,zr*1.3),12.))*fade;
+  col+=vec3(.12,.7,1.)*ring*1.1+vec3(.75,.55,1.)*pow(1.-rb,16.)*fade*.7;
+  vec2 g=vec2(A*10.,z*6.),gi=floor(g),gf=fract(g);gi.x=mod(gi.x,60.);float hs=h(gi);
+  float st=step(.93,hs)*smoothstep(.32,.0,length((gf-vec2(.3+.4*h(gi+7.),.3+.4*h(gi+3.)))*vec2(1.3,.75)))*smoothstep(.08,.3,r);
+  col+=vec3(.6,.92,1.)*st*1.4;
+  col*=.45+.75*smoothstep(.02,.55,r);
+  float core=exp(-r*6.5);
+  col=mix(col,vec3(1.,.86,1.),clamp(core*(.7+uG*.5),0.,1.));
+  col+=vec3(1.,.75,1.)*pow(core,2.5)*1.6*uG;
+  col*=1.-smoothstep(.5,1.15,r)*.55;
+  col=mix(col,vec3(1.),smoothstep(0.,1.,uB*1.7-r*1.3));
+  gl_FragColor=vec4(col,1.);
+}`;
+  var sh=function(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null;};
+  var vs=sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'),fs=sh(gl.FRAGMENT_SHADER,FS),pr=gl.createProgram();
+  if(vs&&fs){gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);}
+  if(!vs||!fs||!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null;}
+  else{gl.useProgram(pr);var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ['uRes','uT','uZ','uG','uB'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k);});}
+}
+if(!gl)el.style.background='radial-gradient(circle at 50% 45%,#fff 0%,#ff9be8 8%,#7a4bff 24%,#1a1250 52%,#02030c 85%)';
+function size(){cv.width=Math.max(2,Math.round(innerWidth*0.5));cv.height=Math.max(2,Math.round(innerHeight*0.5));}
+size();addEventListener('resize',size);
+function frame(t){
+  if(fin)return;requestAnimationFrame(frame);
+  var dt=Math.min(0.05,((t-last)/1000)||0.016);last=t;T+=dt;
+  shown+=(target-shown)*0.1;if(target-shown<0.001)shown=target;
+  bar.style.width=(shown*100).toFixed(1)+'%';pct.textContent=Math.round(shown*100)+'%';
+  if(bursting)burst=Math.min(1,burst+dt*1.4);
+  var v=(reduce?0.05:(0.35+1.6*shown))+burst*burst*7;Z+=v*dt*0.5;
+  if(gl){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform1f(U.uT,T);gl.uniform1f(U.uZ,Z);gl.uniform1f(U.uG,0.6+0.3*shown+burst);gl.uniform1f(U.uB,burst);gl.drawArrays(gl.TRIANGLES,0,3);}
+}
+requestAnimationFrame(frame);
+setTimeout(function(){el.classList.add('slow')},7000);
+function hide(){if(fin)return;fin=true;el.classList.add('out');setTimeout(function(){el.remove();if(gl){var x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();}},800);}
+skip.onclick=hide;setTimeout(hide,60000);
+return{set:function(p,tx){target=Math.max(target,Math.min(1,p));if(tx)lab.textContent=tx;},done:function(){target=1;lab.textContent='ถึงจุดหมายแล้ว';bursting=true;el.classList.add('go');setTimeout(hide,1000);}};
+})();
+</script>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="planet" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" data-warp href="index.html#launch" aria-label="กลับไปหน้าแรก"><span class="globe" aria-hidden="true"></span><span class="name">My Space</span></a>
+    <nav class="menu" aria-label="เมนูหลัก">
+      <a data-warp href="index.html#launch" aria-current="false">Launch</a>
+      <a data-warp href="index.html#crew" aria-current="false">Crew</a>
+      <a data-warp href="index.html#missions" aria-current="page">Missions</a>
+      <a data-warp href="index.html#signal" aria-current="false">Signal</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="detail">
+    <div class="wrap pj" id="pj" aria-live="polite"></div>
+  </section>
+</main>
+
+<script src="sfx.js"></script>
+<script src="warp.js"></script>
+<script src="projects.js"></script>
+<script src="project.js"></script>
+<script type="module">
+/* ===========================================================================
+   Space3D: หลุมดำ (black-hole.glb) เป็นพื้นหลังหน้า project
+   - เลื่อนหน้า = กล้องบินไปดาวแต่ละดวง  Launch=ภาพรวม / Crew=Earth / Missions=Jupiter / Signal=Neptune
+   - กดลิงก์ที่มี data-warp = ยาน STARBLADE ทำวาร์ป ดาวพุ่งเป็นเส้น แล้วแฟลชไปหน้าใหม่ (เรียกจาก warp.js)
+   โมเดลอยู่ที่ models/*.glb  (ไม่มีไฟล์ไหน = ใช้ลูกกลมแทน)  ต้องเปิดผ่าน Live Server / GitHub Pages
+   =========================================================================== */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const DIRS = ['models/', '', 'assets/models/', 'model/'];   // หาไฟล์ .glb ตามโฟลเดอร์เหล่านี้ตามลำดับ ('' = โฟลเดอร์เดียวกับ index.html)
+const BODIES = [
+  { id: 'mercury', file: 'mercury', r: 0.38, orbit: 5.4, period: 12, spin: 0.5, tilt: 0, phase: 0.6, color: 0x9a9a9a },
+  { id: 'venus', file: 'venus', r: 0.62, orbit: 7.4, period: 19, spin: -0.3, tilt: 2.6, phase: 2.4, color: 0xd9a05b },
+  { id: 'earth', file: 'earth', r: 0.68, orbit: 9.6, period: 30, spin: 0.9, tilt: 23.4, phase: 4.0, color: 0x3b6fb5 },
+  { id: 'mars', file: 'mars', r: 0.48, orbit: 12.0, period: 45, spin: 0.85, tilt: 25, phase: 1.1, color: 0xb5562f },
+  { id: 'jupiter', file: 'jupiter', r: 1.55, orbit: 16.5, period: 75, spin: 1.3, tilt: 3, phase: 3.3, color: 0xc9a27a },
+  { id: 'neptune', file: 'neptune-web', r: 1.0, orbit: 24.5, period: 140, spin: 0.7, tilt: 28.3, phase: 0.2, color: 0x2f55d4, ref: 'core' }
+];
+const MOON = { id: 'moon', file: 'moon', r: 0.19, orbit: 1.5, period: 5, spin: 0.3, color: 0xbbbbbb };
+const SHIP = { file: 'starblade', size: 0.9, orbit: 11.5, period: 34, incl: 14 * Math.PI / 180 };
+const FOCUS = [null, 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'neptune'];       // ลำดับดาวที่กล้องเข้าไปดูใกล้ ๆ
+const NAMES = ['SOLAR SYSTEM', 'MERCURY', 'VENUS', 'EARTH', 'MARS', 'JUPITER', 'NEPTUNE'];
+const SECTION_FOCUS = [0, 3, 5, 6];                                                                   // Launch / Crew / Missions / Signal
+const ATMO = { venus: [1, .72, .4], earth: [.3, .55, 1], mars: [.95, .5, .3], jupiter: [.95, .78, .55], neptune: [.3, .45, 1] };   // สีชั้นบรรยากาศ
+const SUN_R = 2.2;
+
+(function boot() {
+  const Boot = window.Boot || { set() {}, done() {} };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas'); cv.id = 'space3d'; cv.setAttribute('aria-hidden', 'true');
+  const sky = document.getElementById('sky'); sky ? sky.after(cv) : document.body.prepend(cv);
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio <= 1.5, alpha: true }); } catch (e) { cv.remove(); Boot.done(); return; }   // ไม่รองรับ WebGL = ใช้พื้นหลัง 2D เดิม
+  let q = Math.min(devicePixelRatio, innerWidth < 700 ? 1.25 : 1.5), qSaved = 0;       // ความละเอียดการเรนเดอร์ (ลดอัตโนมัติถ้าเครื่องช้า)
+  let composer = null;
+  const dpr = () => q, applyQ = () => { renderer.setPixelRatio(q); renderer.setSize(innerWidth, innerHeight, false); if (composer) { composer.setPixelRatio(q); composer.setSize(innerWidth, innerHeight); } };
+  renderer.setPixelRatio(dpr()); renderer.setSize(innerWidth, innerHeight, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 700); scene.add(camera);
+  scene.add(new THREE.PointLight(0xfff0d8, 5.5, 0, 0), new THREE.AmbientLight(0x7a6a60, 0.22));
+
+  /* ---------- ดวงอาทิตย์ ดาวพื้นหลัง วงโคจร ---------- */
+  const glowTex = (r, g, b) => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(0.3, `rgba(${r},${g},${b},.4)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+  };
+  const halos = [];                                                           // หน้า project ไม่มีดวงอาทิตย์
+  const stars = (() => {
+    const n = 2200, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const r = 250 + Math.random() * 120, t = Math.random() * 6.283, p = Math.acos(2 * Math.random() - 1); pos.set([r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.4, sizeAttenuation: false, color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false })); scene.add(p); return p;
+  })();
+  const ring = (rad, color, op, tf) => {
+    const pts = []; for (let i = 0; i < 256; i++) { const a = i / 256 * 6.283, v = new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad); if (tf) v.applyEuler(tf); pts.push(v); }
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })));
+  };
+
+  /* ---------- โหลดโมเดล ---------- */
+  const loader = new GLTFLoader();
+  const tryLoad = (url) => new Promise(res => loader.load(url, g => res(g.scene), undefined, () => res(null)));
+  const load0 = async f => {
+    const urls = []; if (window.EMBED && window.EMBED[f]) urls.push(window.EMBED[f]);     // เหมือน orbit: ใช้โมเดลที่ฝังไว้ก่อน
+    DIRS.forEach(d => urls.push(d + f + '.glb'));
+    for (const u of urls) { const m = await tryLoad(u); if (m) return m; }
+    console.warn('[Space3D] โหลด ' + f + ' ไม่ได้: ตรวจว่า models-embed.js อยู่ข้าง index.html');
+    return null;
+  };
+  const load = async f => { const m = await load0(f); tick(); return m; };
+  function fit(model, radius, refName) {      // วัดขนาดจริงของโมเดลแล้วปรับสเกลให้ได้รัศมีที่ต้องการ
+    const ref = (refName && model.getObjectByName(refName)) || model;
+    const box = new THREE.Box3().setFromObject(ref, true), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    model.position.sub(c); const h = new THREE.Group(); h.add(model); h.scale.setScalar(radius * 2 / Math.max(s.x, s.y, s.z)); return h;
+  }
+  const objs = {};
+  function makeBody(def, model, parent) {
+    const pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
+    let inner, core = model && model.getObjectByName('core');
+    if (model) {
+      if (def.id === 'neptune' && !core) model.traverse(o => { if (/^neptune2/i.test(o.name) && o.parent) setTimeout(() => o.parent && o.parent.remove(o)); });
+      model.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.isMeshStandardMaterial) { m.envMapIntensity = 0.08; m.needsUpdate = true; } }); });
+      inner = fit(model, def.r, def.ref);
+    } else inner = new THREE.Mesh(new THREE.SphereGeometry(def.r, 48, 24), new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.9 }));
+    if (core) tilt.add(inner); else spin.add(inner);
+    tilt.rotation.z = (def.tilt || 0) * Math.PI / 180; tilt.add(spin); pivot.add(tilt); (parent || scene).add(pivot);
+    const at = ATMO[def.id];
+    if (at) pivot.add(new THREE.Mesh(new THREE.SphereGeometry(def.r * 1.075, 64, 32), new THREE.ShaderMaterial({
+      uniforms: { c: { value: new THREE.Color(at[0], at[1], at[2]) } }, transparent: true, blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false,
+      vertexShader: 'varying vec3 wN,wP,wC;void main(){wN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);wP=w.xyz;wC=modelMatrix[3].xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+      fragmentShader: 'uniform vec3 c;varying vec3 wN,wP,wC;void main(){vec3 n=normalize(wN);float d=dot(n,normalize(cameraPosition-wP));float f=pow(clamp(-d,0.,1.),1.3)*3.2;float l=smoothstep(-.25,.6,dot(n,normalize(-wC)));float a=clamp(f*(.1+.9*l),0.,1.);gl_FragColor=vec4(c,a);}'
+    })));
+    return (objs[def.id] = { def, pivot, spinT: core || spin, r: def.r, wp: new THREE.Vector3() });
+  }
+
+  /* ---------- ยาน STARBLADE ---------- */
+  const ship = { pivot: new THREE.Group(), engines: [], ready: false };
+  function makeShip(model) {
+    const rot = new THREE.Group(); rot.rotation.y = Math.PI / 2;            // หัวยานเดิมชี้ -X หมุนให้ชี้ +Z
+    if (model) {
+      rot.add(fit(model, SHIP.size / 2));
+      const tex = glowTex(125, 230, 255);
+      [[0.96, 0, 0.22], [0.96, 0, -0.22]].forEach(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x7de6ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); s.position.set(...p); s.scale.set(0.45, 0.45, 1); model.add(s); ship.engines.push(s); });
+    } else rot.add(new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.9, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8899aa })));
+    ship.pivot.add(rot); scene.add(ship.pivot); ship.ready = true;
+  }
+  const shipPos = (a, out) => out.set(Math.cos(a) * SHIP.orbit, 0, Math.sin(a) * SHIP.orbit).applyEuler(new THREE.Euler(SHIP.incl, 0, 0));
+
+  const pageReady = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
+  /* ---------- หน้าโหลด: ดาวน์โหลดไฟล์โมเดลพร้อมแถบความคืบหน้า (0-55 เปอร์เซ็นต์) -> แปลงโมเดล (55-90) -> เตรียมฉาก (90-100) ---------- */
+  const EMBEDS = [['models-lite.js', 9706870], ['blackhole-embed.js', 16251900]];                           // [ไฟล์, ขนาดจริง(ไบต์)]
+  async function loadEmbeds() {
+    const total = EMBEDS.reduce((s, e) => s + e[1], 0); let acc = 0;
+    for (const [url, size] of EMBEDS) {
+      let got = 0; const upd = () => { const f = (acc + Math.min(got, size)) / total; Boot.set(0.55 * f, 'กำลังดาวน์โหลดโมเดล 3D'); };
+      try {
+        const res = await fetch(url); if (!res.ok) throw new Error(res.status);
+        let text;
+        if (res.body && res.body.getReader) { const rd = res.body.getReader(), parts = []; for (;;) { const r = await rd.read(); if (r.done) break; parts.push(r.value); got += r.value.length; upd(); } text = await new Blob(parts).text(); }
+        else text = await res.text();
+        const s = document.createElement('script'); s.textContent = text; document.head.appendChild(s); s.remove();
+      } catch (err) {                                  // เช่นเปิดแบบ file:// ที่ fetch ไม่ได้: โหลดด้วย <script src> แทน (ไม่มีแถบละเอียด)
+        await new Promise(res => { const s = document.createElement('script'); s.src = url; s.onload = s.onerror = res; document.head.appendChild(s); });
+      }
+      acc += size; upd();
+    }
+  }
+  let mDone = 0, mTotal = 1; const tick = () => Boot.set(0.55 + 0.35 * Math.min(1, ++mDone / mTotal), 'กำลังแปลงโมเดล 3D (' + Math.min(mDone, mTotal) + '/' + mTotal + ')');
+  /* ---------- หลุมดำ (black-hole.glb): จานแสงเรืองเป็นเกลียวรอบแกนดำ หมุนช้า ๆ ---------- */
+  const bhSpin = new THREE.Group(), bhAlign = new THREE.Group(), BH_S = 0.0045;          // BH_S = ขนาดหลุมดำ (จานแสงชั้นนอกรัศมีประมาณ 5.4 หน่วย)
+  bhSpin.add(bhAlign); bhSpin.scale.setScalar(BH_S); bhSpin.visible = false; scene.add(bhSpin);
+  const BH_LOOK = { bloom: 0.45, threshold: 0.9, exposure: 0.78, emissive: 0.45, rs: 0.5, disk: 0.9, spin: 1.0 };
+  const BH_CAM = { dist: 12, height: 0.5, yaw: 0.33, roll: 0.55, drift: 0.008 };   // มุมกล้องแบบอยู่ข้างดาวเคราะห์ที่ขอบจาน: dist/height = ระยะ/ความสูงจากระนาบจาน (หน่วย rs), yaw = หันหนีจากแกนดำ (ยิ่งมากหลุมยิ่งไปทางขวา), roll = เอียงกล้องให้จานพาดเฉียง   // rs = ขนาดหลุมดำ (รัศมีชวาร์ซชิลด์), disk = ความสว่างจานแสง, spin = ความเร็วหมุนของจาน      // ปรับความจ้าตรงนี้: bloom = แสงฟุ้ง, threshold = ยิ่งสูงยิ่งฟุ้งเฉพาะจุดสว่างจัด, exposure = ความสว่างรวม, emissive = ความเรืองของจานแสง
+  const BH_VIEW = { off: [19.8, 110, 4.4], fwd: [-0.5344, -0.8446, 0.0318], up: [-0.0567, 0.0734, 0.9957] };   // กล้องอยู่ข้างดาวเคราะห์ (หน่วยโมเดล: ออกนอก/ข้าง/ขึ้น) fwd/up = ทิศมองและทิศบน ได้จากการค้นหาให้ขอบทรงกลมดำกับดาวเคราะห์ตรงกับภาพอ้างอิง
+  let bhPlanet = null; const ppos = new THREE.Vector3(), pdv = new THREE.Vector3(), cdv = new THREE.Vector3(), avv = new THREE.Vector3();
+  function makeBH(m) {
+    if (!m) return;
+    m.updateMatrixWorld(true);
+    const rn = m.getObjectByName('black_hole_ring'), n = new THREE.Vector3(0, 0, 1).transformDirection((rn || m).matrixWorld);
+    bhAlign.quaternion.setFromUnitVectors(n, new THREE.Vector3(0, 1, 0));                  // จัดจานให้อยู่ในระนาบแนวนอน
+    m.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false; if (/planet/i.test(o.name)) bhPlanet = o;
+      if (/blackoutside/.test(o.name)) {                                                   // ทรงกลมดำ: เนื้อดำ + ขอบเรืองแสงส้มอุ่นตามภาพอ้างอิง
+        o.material = new THREE.ShaderMaterial({ side: THREE.DoubleSide,
+          vertexShader: 'varying vec3 vN,vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}',
+          fragmentShader: 'varying vec3 vN,vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.4);gl_FragColor=vec4(mix(vec3(.012,.007,.004),vec3(1.,.6,.28),f*.85),1.);}' });
+        return;
+      }
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(x => {               // วัสดุเดิมของโมเดล แต่แก้ค่า ior=1000 ที่ทำให้สะท้อนเป็นกระจก
+        if (x.isMeshPhysicalMaterial) { x.ior = 1.45; x.specularIntensity = 0.25; }
+        x.envMapIntensity = 0.25; if (x.emissive && x.emissiveIntensity) x.emissiveIntensity *= BH_LOOK.emissive; x.needsUpdate = true;
+      });
+    });
+    bhAlign.add(m); bhSpin.visible = true; m.visible = false;                              // ใช้หลุมดำแบบคำนวณแสงโค้งจริง (ด้านล่าง) แทนจานแบนของโมเดล
+    scene.add(bhRT);
+    const pm = bhPlanet ? bhPlanet.material.clone() : new THREE.MeshStandardMaterial({ color: 0x6b5a4a, roughness: 0.95 });
+    if (pm.isMeshPhysicalMaterial) { pm.transmission = 0; pm.ior = 1.45; pm.specularIntensity = 0.2; } pm.envMapIntensity = 0.05;
+    fgPlanet = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), pm); fgPlanet.scale.setScalar(BH_LOOK.rs * 0.55); scene.add(fgPlanet);   // ดาวเคราะห์ดวงเล็กด้านหน้า ได้แสงจากจานหลุมดำ
+    composer = new EffectComposer(renderer);                                               // แสงบลูมฟุ้งรอบจานแสง
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), BH_LOOK.bloom, 0.25, BH_LOOK.threshold));
+    composer.addPass(new OutputPass());
+    renderer.toneMappingExposure = BH_LOOK.exposure; applyQ(); renderer.setClearColor(0x050407, 1);                                         // พื้นหลังอวกาศมืดเกือบดำ
+  }
+  /* หลุมดำแบบ ray tracing: ไล่เส้นทางแสงที่โค้งตามแรงโน้มถ่วง (Schwarzschild) ทีละขั้น
+     - แสงจากจานด้านหลังโค้งข้ามด้านบน/ล่างของหลุม (แบบ Interstellar)  - วงแหวนโฟตอนบาง ๆ ขอบเงาดำ
+     - ฝั่งที่จานหมุนเข้าหากล้องสว่างอมขาว (Doppler beaming) ฝั่งที่หมุนออกแดงหม่น  - เนื้อจานเป็นเส้นริ้วหมุนเร็วที่ขอบใน ช้าที่ขอบนอก */
+  const bhU = { uT: { value: 0 }, uRs: { value: BH_LOOK.rs }, uDisk: { value: BH_LOOK.disk } };
+  const bhRT = new THREE.Mesh(new THREE.SphereGeometry(BH_LOOK.rs * 22, 48, 24), new THREE.ShaderMaterial({ uniforms: bhU, side: THREE.BackSide, transparent: true, depthWrite: false, premultipliedAlpha: true,
+    vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `varying vec3 vW;uniform float uT,uRs,uDisk;
+      float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+        return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      void main(){
+        float R=22.;                                                    // ขอบเขตการคำนวณ (หน่วย rs)
+        vec3 ro=cameraPosition/uRs, rd=normalize(vW-cameraPosition);
+        float b=dot(ro,rd), c=dot(ro,ro)-R*R, hh=b*b-c; if(hh<0.) discard;
+        vec3 p=ro+rd*max(-b-sqrt(hh),0.), v=rd;
+        vec3 Lm=cross(p,v); float h2=dot(Lm,Lm);
+        vec3 col=vec3(0.); float al=0.;
+        for(int i=0;i<220;i++){
+          float r=length(p);
+          if(r<1.){al=1.;break;}                                          // ตกเข้าขอบฟ้าเหตุการณ์ = ดำสนิท
+          float dt=clamp(.07*r,.015,.8);
+          v+=-1.5*h2*p/pow(r,5.)*dt; vec3 pn=p+v*dt;                      // แรงโน้มถ่วงดัดทางแสง
+          if(p.y*pn.y<0.){                                                // แสงทะลุระนาบจาน
+            vec3 q=mix(p,pn,p.y/(p.y-pn.y)); float rq=length(q.xz);
+            if(rq>2.6&&rq<13.){
+              float ang=atan(q.z,q.x)-uT*2.2/pow(rq,1.5);                 // หมุนแบบเคปเลอร์: ขอบในเร็ว ขอบนอกช้า
+              vec3 pc=vec3(rq*2.6,cos(ang)*1.6,sin(ang)*1.6);
+              float tex=.45*n3(pc)+.3*n3(pc*2.3+4.1)+.25*n3(pc*5.1+9.7);
+              tex=.35+.9*smoothstep(.3,.75,tex);
+              float I=pow(3./rq,2.4)*smoothstep(2.6,3.4,rq)*(1.-smoothstep(9.,13.,rq))*tex;
+              vec3 u=normalize(vec3(-q.z,0.,q.x)); float be=min(.6,sqrt(.5/max(rq-1.,.5)));
+              float g=sqrt(1.-be*be)/(1.-be*dot(u,-normalize(v)));        // Doppler: ฝั่งหมุนเข้าหากล้องสว่างกว่า
+              g*=sqrt(max(1.-1./rq,.05));                                 // แสงอ่อนลงเพราะแรงโน้มถ่วง (redshift)
+              float heat=clamp(pow(3./rq,.9)*g,0.,1.6);
+              vec3 dc=mix(vec3(.9,.18,.03),vec3(1.,.62,.28),smoothstep(.2,.7,heat));
+              dc=mix(dc,vec3(1.,.93,.82),smoothstep(.75,1.3,heat));
+              dc*=I*min(pow(g,3.),2.2)*3.2*uDisk;
+              float da=clamp(I*1.6,0.,.92);
+              col+=(1.-al)*dc; al+=(1.-al)*da;
+              if(al>.995) break;
+            }
+          }
+          p=pn;
+          if(r>R&&dot(p,v)>0.) break;                                     // แสงหลุดออกไปแล้ว
+        }
+        gl_FragColor=vec4(col,al);
+      }` }));
+  bhRT.renderOrder = 10; bhRT.frustumCulled = false;
+  let fgPlanet = null; const cf = new THREE.Vector3(), cu = new THREE.Vector3(), cr = new THREE.Vector3();
+  const loadBH = async () => { for (const u of [window.EMBED_BH, 'models/black-hole.glb', 'black-hole.glb']) { if (!u) continue; const m = await tryLoad(u); if (m) return m; } console.warn('[Space3D] โหลดหลุมดำไม่ได้: ตรวจว่า blackhole-embed.js อยู่ข้าง project.html'); return null; };
+  pageReady.then(loadEmbeds).then(() => { mTotal = 3; return Promise.all([load('starblade'), load('rift'), loadBH().then(m => { tick(); return m; })]); }).then(([s_, r_, b_]) => {
+    makeShip(s_); makeRift(r_); makeBH(b_);
+    try { renderer.compile(scene, camera); } catch (e) {}
+    Boot.set(0.96, 'กำลังเตรียมฉาก'); document.body.classList.add('has3d');
+    requestAnimationFrame(() => requestAnimationFrame(() => Boot.done()));
+  });
+
+  /* ---------- วาร์ป: ใช้เอฟเฟกต์เดิมของ warp.js (เส้นดาว/แฟลช 2D) แล้วให้ยานตัวใหญ่อยู่ข้างจอขวา ซ้อนอยู่ด้านบน ---------- */
+  const key = new THREE.DirectionalLight(0xcfe6ff, 0), rim = new THREE.DirectionalLight(0x8b6bff, 0);
+  key.position.set(-2, 2, 3); rim.position.set(3, 1, -2); key.target.position.set(0, 0, -5); rim.target.position.set(0, 0, -5);
+  camera.add(key, key.target, rim, rim.target);                              // ไฟส่องยานโดยเฉพาะตอนวาร์ป
+  let W = null, S = 4.6; const hidden = [], ease = x => x * x * (3 - 2 * x), clamp01 = x => Math.max(0, Math.min(1, x));
+  const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), pos = new THREE.Vector3(), nose = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  const dirv = new THREE.Vector3(-0.7, 0.1, -1).normalize(), dirEnd = new THREE.Vector3(0, 0, -1);   // หัวยานตอนจอด (เฉียงเข้าจอ) -> ทิศพุ่งสุดท้าย = พุ่งเข้าไปในมิติตรงจุดกลางอุโมงค์
+  const VMAX = 230;                                                          // ความเร็วสูงสุดตอนพุ่ง (หน่วย/วินาที)
+
+  /* ลำแสงไอพ่นท้ายยาน: 2 แผ่นไขว้กัน จางหายไปทางท้าย ยืดตามความเร็ว */
+  const trail = new THREE.Group(); trail.visible = false; ship.pivot.add(trail);
+  (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+    let g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(160,225,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    x.globalCompositeOperation = 'destination-in'; g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: 0x8fe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const geo = new THREE.PlaneGeometry(0.55, 3).rotateX(-Math.PI / 2).translate(0, 0, -1.95);
+    const t1 = new THREE.Mesh(geo, mat), t2 = new THREE.Mesh(geo, mat); t2.rotation.z = Math.PI / 2; trail.add(t1, t2); trail.userData.mat = mat;
+  })();
+
+  /* ---------- เอฟเฟกต์แสงตอนวาร์ป ---------- */
+  const sm = (r, g, b, dt) => new THREE.SpriteMaterial({ map: glowTex(r, g, b), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: dt });
+  const fl = new THREE.Sprite(sm(150, 230, 255, false)), sk = new THREE.Sprite(sm(170, 235, 255, false)),   // แสงวาบที่ท้ายยาน + เส้นแสงแนวนอนแบบเลนส์อนามอร์ฟิก
+        por = new THREE.Sprite(sm(150, 175, 255, true)), core = new THREE.Sprite(sm(255, 255, 255, true));  // แสงเรืองที่ปลายอุโมงค์ (จุดที่คลิก) ยิ่งใกล้ยิ่งสว่าง
+  const shock = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 96), new THREE.MeshBasicMaterial({ color: 0xaee8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));   // คลื่นกระแทกตอนออกตัว
+  const eng = new THREE.PointLight(0x7de6ff, 0, 0, 2); eng.position.set(0, 0, -0.75); ship.pivot.add(eng);          // แสงฟ้าจากเครื่องยนต์ส่องตัวยาน
+  const fx = [fl, sk, por, core, shock], tb = new THREE.Vector3(), tgt = new THREE.Vector3(); fx.forEach(o => { o.visible = false; o.renderOrder = 5; camera.add(o); });
+
+  /* ---------- รูหนอน: เนบิวลาบิดเป็นเกลียวเข้าหาปากอุโมงค์เอียงวงรี ข้างในสว่างจ้า (เกิดที่จุดที่คลิก) ---------- */
+  const wu = { uT: { value: 0 }, uOpen: { value: 0 }, uZoom: { value: 0 }, uC: { value: new THREE.Vector2(0.5, 0.5) }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight) } };
+  const worm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: wu, transparent: true, depthWrite: false, premultipliedAlpha: true,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.99995,1.);}',
+    fragmentShader: `varying vec2 vUv;uniform float uT,uOpen,uZoom;uniform vec2 uC,uRes;
+      float sq(float x){return x*x;}
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+      void main(){
+        float k=smoothstep(0.,1.,uOpen); if(k<=.001) discard;
+        vec2 p=(vUv-uC)*vec2(uRes.x/uRes.y,1.);
+        float ca=cos(.3),sa=sin(.3); p=mat2(ca,-sa,sa,ca)*p; p.y*=1.1; p/=1.+7.*uZoom*uZoom;       // เอียงเล็กน้อย + ซูมเข้าหาแกนกลางตอนยานเข้าไป
+        float r=length(p),a=atan(p.y,p.x),Rd=.045+.04*k,Rr=3.2*Rd;                                  // Rd = รัศมีแกนดำ, Rr = วงแหวนเงิน
+        float tw=a+(1.8*k)/(r*4.+.3)+uT*.12;                                                         // บิดเป็นเกลียว ยิ่งใกล้แกนยิ่งบิดมาก
+        vec2 q=vec2(cos(tw),sin(tw))*pow(r+.02,.7)*3.+vec2(uT*.01,0.);
+        float d=fbm(q*2.2+fbm(q*3.)*1.2),d2=fbm(q*1.5+3.7);
+        vec3 neb=mix(vec3(.16,.05,.3),vec3(.75,.25,.6),smoothstep(.35,.8,d))+vec3(1.,.5,.3)*smoothstep(.7,.92,d2)*.35;   // เนบิวลาม่วงชมพู
+        vec2 g=q*40.; float hs=h(floor(g));
+        neb+=vec3(1.,.9,.85)*step(.975,hs)*smoothstep(.5,0.,length(fract(g)-.5))*(.6+.4*sin(uT*4.+hs*60.))*1.4;     // ดาวระยิบ
+        float na=k*smoothstep(1.3,.1,r)*(.3+.9*d); vec3 c=neb*na; float al=na;
+        float fm=smoothstep(Rd*1.6,Rd*2.4,r)*(1.-smoothstep(Rr*.92,Rr*1.05,r))*k*.85;                // ปล่องสีน้ำตาลอมแดงรอบแกน
+        vec3 fc=vec3(.32,.15,.17)*(.35+.75*(.5+.5*sin(log(r+.01)*20.-uT*1.2+d*3.)))*(.6+.8*d);
+        float arm=smoothstep(.55,.85,fbm(vec2(tw*1.3,log(r+.01)*3.4)+uT*.04))*smoothstep(Rd*1.8,Rd*3.,r)*(1.-smoothstep(Rr*.85,Rr,r));
+        fc=mix(fc,vec3(.62,.2,.5)*(.5+d),arm*.85);                                                   // แขนฝุ่นม่วงที่พาดเป็นเกลียว
+        c=c*(1.-fm)+fc*fm; al=al+fm*(1.-al);
+        for(int i=0;i<3;i++){                                                                        // วงแหวนเงินแตกร้าว 3 ชั้น
+          float Ri=Rr*(.9+.1*float(i)),band=exp(-sq((r-Ri)/(Rr*.035))),t=fbm(vec2(a*8.+float(i)*3.,(r-Ri)*50.)+d*2.);
+          float aa=band*k*.9; c=c*(1.-aa)+mix(vec3(.2,.17,.26),vec3(.95,.92,1.),smoothstep(.45,.78,t))*aa; al=al+aa*(1.-al);
+        }
+        float gl=exp(-sq((r-Rd*1.3)/(Rd*.75))),halo=exp(-max(r-Rd,0.)/(Rd*1.6));                      // แสงส้มขาวรอบแกน (ด้านบนซ้ายสว่างกว่า)
+        float side=.7+.6*clamp(dot(normalize(p+vec2(1e-5)),vec2(-.45,.85)),-1.,1.);
+        c+=mix(vec3(1.,.5,.18),vec3(1.,.95,.85),gl*gl)*(gl*2.4+halo*.7)*side*k; al=max(al,clamp(gl*1.2+halo*.6,0.,1.)*k);
+        float inside=1.-smoothstep(Rd*.96,Rd*1.04,r), core=smoothstep(.3,1.,uZoom);                   // แกนดำสนิท ค่อยกลายเป็นแสงขาวตอนเข้าไป
+        c=c*(1.-inside)+vec3(core)*inside*k; al=mix(al,k,inside);
+        c+=vec3(.35,.2,.9)*exp(-sq((r-Rd)/(Rd*.1)))*.9*k;
+        gl_FragColor=vec4(c,clamp(al,0.,1.));
+      }` }));
+  worm.frustumCulled = false; worm.visible = false; camera.add(worm); fx.push(worm);
+
+  /* ---------- ประตูมิติ rift.glb: เปิดที่จุดคลิก เอียงเป็นมุมเฉียง หมุนช้า ๆ ยานบินทะลุรูกลาง ---------- */
+  const gate = new THREE.Group(), gspin = new THREE.Group(), gpos = new THREE.Vector3(), GD = 30, GS = 0.255 * GD;   // GD = ระยะประตู, GS = สเกล (วงนอกประมาณ 40% ของความสูงจอ)
+  const RIFT_TINT = 0xffa05a;                                                 // สีสายฟ้าของประตู (โทนส้มอุ่นตามภาพอ้างอิง) ใส่ null = ใช้สีน้ำเงินเดิมของโมเดล
+  let riftMats = [];
+  gate.visible = false; camera.add(gate);
+  function makeRift(m) {
+    if (!m) return;
+    const holder = new THREE.Group(); holder.rotation.y = -Math.PI / 2;      // โมเดลหันหน้าประตูไปทาง +X -> หมุนให้หันเข้าหากล้อง
+    m.position.set(-0.0148, -0.084, -0.06);                                  // ย้ายจุดศูนย์กลางโมเดลมาที่จุดหมุน
+    m.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false;
+      if (o.name === 'Rift_Background_0') { o.visible = false; return; }
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(x => { if (RIFT_TINT != null) x.emissive.setHex(RIFT_TINT); riftMats.push([x, (x.emissiveIntensity || 1) * (RIFT_TINT != null ? 0.55 : 1)]); });
+    });
+    gspin.add(m); holder.add(gspin); gate.add(holder);                         // gate -> holder -> gspin -> โมเดล
+  }
+  gate.rotation.set(0, 0.55, -0.3); gate.scale.setScalar(0.001);             // เอียงเฉียง (หมุนซ้ายขวา + เอียงข้าง)
+  const fxPush = () => fx.push(gate); fxPush();
+
+  window.Space3D = {
+    warp(ms, ox, oy) {                                                       // ox, oy = ตำแหน่งที่คลิก (พิกเซลบนจอ)
+      if (W || !ship.ready || reduce) return;
+      W = { t: 0, ms, off: new THREE.Vector3() };
+      qSaved = q; if (q > 1) { q = 1; applyQ(); } renderer.setClearColor(0x000000, 0);                            // ตอนวาร์ปเชเดอร์รูหนอนหนัก ลดความละเอียดชั่วคราว
+      const dz = 4.6, hh = dz * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect;
+      S = 4.6 * Math.max(0.5, Math.min(1, camera.aspect / 1.78));          // ยานตัวใหญ่ ย่อลงเล็กน้อยบนจอแคบ
+      P1.set(hw * 0.52, -hh * 0.05, -dz); P0.set(hw * 2.0, -hh * 0.1, -dz * 1.15);
+      const nx = (ox == null ? innerWidth / 2 : ox) / innerWidth * 2 - 1, ny = -((oy == null ? innerHeight / 2 : oy) / innerHeight * 2 - 1), th = Math.tan(camera.fov * Math.PI / 360);
+      gpos.set(nx * th * camera.aspect * GD, ny * th * GD, -GD); gate.position.copy(gpos); gate.scale.setScalar(0.001);
+      dirEnd.copy(gpos).sub(P1).normalize();   // ชี้ไปยังจุดไกลที่เมาส์คลิก: ยานพุ่งเข้าไปในตำแหน่งนั้นของจอ
+      dirv.set(dirEnd.x - 0.38, dirEnd.y + 0.08, dirEnd.z).normalize();        // ตอนจอด หัวยานหันเข้าจอทางเดียวกับจุดที่คลิก (เห็นเป็นมุมเฉียงจากท้ายยาน) ไม่ชี้ไปข้าง ๆ
+      tgt.set(nx * th * camera.aspect * 140, ny * th * 140, -140); por.position.copy(tgt); core.position.copy(tgt); fx.forEach(o => { o.visible = true; });
+      por.visible = core.visible = false; worm.renderOrder = 1;                                          // รูหนอนแทนแสงเรืองที่ปลายอุโมงค์
+      wu.uC.value.set((ox == null ? innerWidth / 2 : ox) / innerWidth, 1 - (oy == null ? innerHeight / 2 : oy) / innerHeight); wu.uRes.value.set(innerWidth, innerHeight);
+      W.bank = Math.max(-0.5, Math.min(0.5, -0.4 * (dirEnd.x - dirv.x)));      // เอียงลำตามทิศที่เลี้ยว
+      scene.children.forEach(o => { if (o !== camera && !o.isLight) { hidden.push([o, o.visible]); o.visible = false; } });   // ซ่อนดาว เหลือแต่ยาน
+      ship.pivot.removeFromParent(); camera.add(ship.pivot); ship.pivot.visible = true; ship.pivot.position.copy(P0); ship.pivot.scale.setScalar(S); trail.visible = true;
+      key.intensity = 3.2; rim.intensity = 2.2; cv.style.zIndex = 1001;       // ยกแคนวาสขึ้นเหนือ overlay ของ warp.js
+    },
+    reset() {                                                               // กด Back แล้วหน้ากลับมาจากแคช
+      if (qSaved > 1 && q === 1) { q = qSaved; applyQ(); } qSaved = 0;
+      if (composer) renderer.setClearColor(0x050407, 1);
+      W = null; hidden.forEach(([o, v]) => { o.visible = v; }); hidden.length = 0; key.intensity = rim.intensity = 0; cv.style.zIndex = '';
+      trail.visible = false; fx.forEach(o => { o.visible = false; }); wu.uOpen.value = 0; wu.uZoom.value = 0; eng.intensity = 0; camera.fov = 45; camera.updateProjectionMatrix();
+      if (ship.ready) { ship.pivot.removeFromParent(); ship.pivot.visible = true; ship.pivot.scale.setScalar(1); scene.add(ship.pivot); }
+    }
+  };
+  function warpStep(dt) {
+    W.t = Math.min(1, W.t + dt * 1000 / W.ms); const t = W.t, p = ship.pivot;
+    const inn = ease(clamp01(t / 0.30));                                     // ลอยเข้ามา (ชะลอนุ่ม ๆ)
+    const ch = ease(clamp01((t - 0.15) / 0.3));                              // เตรียมออกตัว: ยานถอยนิดหนึ่ง เครื่องยนต์ค่อย ๆ ติด
+    const u = clamp01((t - 0.4) / 0.6), sp = Math.pow(u, 1.7);             // ช่วงพุ่ง: เร่งต่อเนื่องแบบเดียวกับเส้นดาวของ warp.js
+    nose.lerpVectors(dirv, dirEnd, ease(clamp01(u / 0.3))).normalize();       // ปรับหัวให้ตรงเข้าจอ แล้วพุ่งตรงเข้าไปในมิติ
+    W.off.addScaledVector(nose, VMAX * sp * dt);                             // อินทิเกรตความเร็ว: ไม่กระตุกไม่ว่าเฟรมเรตเท่าไร
+    const recoil = 0.4 * ch * (1 - ease(clamp01(u * 3))), amp = 0.012 * ch * (1 - ease(clamp01(u * 2)));
+    pos.lerpVectors(P0, P1, 1 - Math.pow(1 - inn, 3)).addScaledVector(nose, -recoil).add(W.off);
+    pos.x += (Math.sin(T * 41) + Math.sin(T * 67 + 1.3)) * 0.5 * amp; pos.y += (Math.sin(T * 47 + 0.7) + Math.sin(T * 59)) * 0.5 * amp + Math.sin(T * 1.6) * 0.05 * (1 - u);   // สั่นแบบต่อเนื่อง ไม่สุ่มทีละเฟรม
+    p.position.copy(pos); p.quaternion.setFromUnitVectors(Z, nose); p.rotateZ(-0.3 + Math.sin(T * 1.5) * 0.06 * (1 - u) + W.bank * ease(clamp01(u / 0.3)));   // เอียงลำตามการเลี้ยว
+    p.scale.set(S * (1 - 0.12 * sp), S * (1 - 0.12 * sp), S * (1 + 0.08 * ch + 3.2 * sp));                      // ยืดตามความเร็ว
+    ship.engines.forEach((e, i) => { e.scale.setScalar(0.45 * (1 + 1.2 * ch + 3.5 * sp)); e.material.opacity = 0.85 + 0.15 * Math.sin(T * 40 + i); });
+    trail.scale.z = 0.12 + 0.9 * sp;                                           // ลำแสงท้ายสั้นตอนจอด (ไม่ชี้ทะลุกล้อง) แล้วยืดยาวเมื่อพุ่ง
+    trail.userData.mat.opacity = clamp01(0.12 + 0.45 * ch + 1.1 * sp);
+    const tail = 0.45 * S * (1 + 0.08 * ch + 3.2 * sp), pulse = 0.5 + 0.5 * Math.sin(T * 9);
+    tb.copy(pos).addScaledVector(nose, -tail);                                                              // ตำแหน่งเครื่องยนต์ท้ายยาน
+    fl.position.copy(tb); fl.scale.setScalar(S * (0.5 + 0.9 * ch + 2.2 * sp + 0.1 * pulse * ch)); fl.material.opacity = clamp01(0.15 + 0.5 * ch + 0.5 * sp);
+    sk.position.copy(tb); sk.scale.set(S * (3 + 2 * ch + 8 * sp), S * (0.12 + 0.25 * ch), 1); sk.material.opacity = clamp01(0.08 + 0.5 * ch + 0.4 * sp);
+    const e = clamp01(u / 0.3); shock.position.copy(tb); shock.scale.setScalar(S * (0.4 + 3.2 * ease(e))); shock.material.opacity = u > 0.001 ? 0.75 * (1 - e) * (1 - e) : 0;
+    por.scale.setScalar(8 + 150 * sp); por.material.opacity = clamp01(0.04 + 0.96 * sp);
+    core.scale.setScalar(3 + 50 * sp); core.material.opacity = clamp01(1.3 * sp - 0.1);
+    const gopen = ease(clamp01((t - 0.08) / 0.3)), gz = Math.pow(clamp01((t - 0.55) / 0.45), 2);       // ประตูเปิดแบบมีเด้งเกินเล็กน้อย แล้วบานใหญ่ตอนเข้าไป
+    gate.scale.setScalar(Math.max(0.001, GS * gopen * (1 + 0.12 * Math.sin(gopen * Math.PI)) * (1 + 2.2 * gz))); gspin.rotation.x = T * 0.45;
+    riftMats.forEach(([x, b]) => { x.emissiveIntensity = b * (0.8 + 0.25 * Math.sin(T * 11) + 0.7 * sp); });   // แสงกระพริบ + สว่างขึ้นเมื่อยานเข้าใกล้
+    wu.uT.value = T; wu.uOpen.value = ease(clamp01((t - 0.12) / 0.45)); wu.uZoom.value = Math.pow(clamp01((t - 0.55) / 0.45), 2);   // รูหนอนเปิดออก แล้วซูมกลืนทั้งจอตอนยานเข้าไป
+    eng.intensity = 8 * ch + 40 * sp; key.intensity = 3.2 + 1.5 * sp; rim.intensity = 2.2 + 3.5 * sp;           // ไฟส่องตัวยานแรงขึ้นเมื่อเครื่องยนต์เร่ง
+    const fov = 45 + 16 * ease(u); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }   // มุมกล้องกว้างขึ้นเพิ่มความรู้สึกเร็ว
+  }
+
+  /* ---------- กล้อง: ตาม section + เมาส์ขยับเล็กน้อย ---------- */
+  let focus = 0; function setFocus(k) { focus = k; }                           // หน้า project ไม่มีแถบเลือกดาว
+  const main = document.getElementById('main'), secs = main ? [...main.querySelectorAll('section')] : [];
+  let idx = -1;
+  const pick = () => { if (!main) return; const h = main.clientHeight; let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= h * 0.5) k = i; }); if (k !== idx) { idx = k; setFocus(SECTION_FOCUS[Math.min(k, SECTION_FOCUS.length - 1)]); } };
+  main && main.addEventListener('scroll', pick, { passive: true }); pick();
+  let mx = 0, my = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+  const want = new THREE.Vector3(), look = new THREE.Vector3(), lookNow = new THREE.Vector3(0, 0, 0), d = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
+  camera.position.set(0, 16, 40);
+  const overview = () => 40 * Math.max(1, 1.1 / camera.aspect);
+
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); applyQ(); });
+
+  let T = 0, TO = 0, os = 1, fa = 0.016, fc = 0; const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), 0.05); if (document.hidden) return;
+    fa += (dt - fa) * 0.05; if (++fc > 90 && fa > 0.026 && q > 0.75) { q = Math.max(0.75, q - 0.25); fc = 0; applyQ(); }   // ช้ากว่า ~38fps = ลดความละเอียดลงทีละขั้น
+    T += reduce ? dt * 0.15 : dt;
+    os += ((focus > 0 ? 0.1 : 1) - os) * (1 - Math.exp(-dt * 1.5)); TO += (reduce ? 0.15 : 1) * dt * os;
+    for (const id in objs) {
+      const o = objs[id], df = o.def;
+      if (id !== 'moon') { const a = df.phase + TO * 6.283 / df.period; o.pivot.position.set(Math.cos(a) * df.orbit, 0, Math.sin(a) * df.orbit); }
+      else { const a = TO * 6.283 / df.period; o.pivot.position.set(Math.cos(a) * df.orbit, 0, Math.sin(a) * df.orbit); }
+      o.spinT.rotation.y += df.spin * dt; o.pivot.getWorldPosition(o.wp);
+    }
+    if (ship.ready && !W) {
+      const a = T * 6.283 / SHIP.period; shipPos(a, ship.pivot.position); shipPos(a + 0.06, tmp); ship.pivot.lookAt(tmp); ship.pivot.rotateZ(Math.sin(T * 1.3) * 0.18);
+      ship.engines.forEach((s, i) => { s.scale.setScalar(0.45); s.material.opacity = 0.72 + 0.2 * Math.sin(T * 13 + i * 2) + 0.08 * Math.sin(T * 31); });
+    }
+    bhSpin.rotation.y = T * 0.03;                                                 // จานแสงหมุนช้า ๆ
+    stars.rotation.y = T * 0.003;
+
+    bhU.uT.value = T * BH_LOOK.spin;
+    {                                                                                     // กล้องอยู่ข้างดาวเคราะห์ใกล้ขอบจาน: เงาดำใหญ่ทางขวา จานแสงพาดเฉียงกลางจอ (ตามภาพอ้างอิง)
+      const C = BH_CAM, rs = BH_LOOK.rs, a = 0.6 + T * C.drift, wide = camera.aspect > 1;
+      want.set(Math.cos(a) * C.dist * rs, C.height * rs, Math.sin(a) * C.dist * rs);
+      cf.copy(want).negate().normalize().applyAxisAngle(up, wide ? C.yaw : C.yaw * 0.3);                  // หันหนีแกนดำ = หลุมดำไปอยู่ขวาจอ
+      cu.copy(up).applyAxisAngle(cf, C.roll); camera.up.copy(cu);                                           // เอียงกล้อง
+      look.copy(want).addScaledVector(cf, 10);
+      if (fgPlanet) { cr.crossVectors(cf, cu).normalize(); fgPlanet.position.copy(want).addScaledVector(cf, 4.2).addScaledVector(cr, wide ? -0.35 : -0.6).addScaledVector(cu, -1.0); fgPlanet.rotation.y = T * 0.05; }
+    }
+    want.x += mx * 0.01; want.y -= my * 0.008;
+    const k = 1 - Math.exp(-dt * 2.2);
+    camera.position.lerp(want, k); lookNow.lerp(look, k); camera.lookAt(lookNow);
+    if (W) warpStep(dt);
+    if (composer && !W) composer.render(dt); else renderer.render(scene, camera);
+  });
+})();
+
+</script>
+</body>
+</html>
